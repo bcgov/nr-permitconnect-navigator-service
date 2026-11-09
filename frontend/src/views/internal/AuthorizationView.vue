@@ -6,9 +6,9 @@ import { useI18n } from 'vue-i18n';
 import AuthorizationForm from '@/components/authorization/AuthorizationForm.vue';
 import { electrificationProjectService, generalProjectService, housingProjectService, permitService } from '@/services';
 import { useAppStore, usePermitStore, useProjectStore } from '@/store';
-import { Initiative, RouteName } from '@/utils/enums/application';
+import { Initiative } from '@/utils/enums/application';
 import { ApplicationStatus } from '@/utils/enums/projectCommon';
-import { projectRouteNameKey, projectServiceKey } from '@/utils/keys';
+import { projectServiceKey } from '@/utils/keys';
 import { generalErrorHandler } from '@/utils/utils';
 
 import type { Ref } from 'vue';
@@ -22,23 +22,19 @@ const { projectId, permitId = undefined } = defineProps<{
 
 // Interfaces
 interface InitiativeState {
-  projectRouteName: RouteName;
   projectService: DraftableProjectService<Project, unknown>;
 }
 
 // Constants
 const ELECTRIFICATION_INITIATIVE_STATE: InitiativeState = {
-  projectRouteName: RouteName.INT_ELECTRIFICATION_PROJECT,
   projectService: electrificationProjectService
 };
 
 const GENERAL_INITIATIVE_STATE: InitiativeState = {
-  projectRouteName: RouteName.INT_GENERAL_PROJECT,
   projectService: generalProjectService
 };
 
 const HOUSING_INITIATIVE_STATE: InitiativeState = {
-  projectRouteName: RouteName.INT_HOUSING_PROJECT,
   projectService: housingProjectService
 };
 
@@ -56,9 +52,7 @@ const { getPermit } = storeToRefs(permitStore);
 const { getProject } = storeToRefs(projectStore);
 
 // Providers
-const provideProjectRouteName = computed(() => initiativeState.value.projectRouteName);
 const provideProjectService = computed(() => initiativeState.value.projectService);
-provide(projectRouteNameKey, provideProjectRouteName);
 provide(projectServiceKey, provideProjectService);
 
 onBeforeMount(async () => {

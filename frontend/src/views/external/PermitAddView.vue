@@ -28,23 +28,19 @@ const { projectId } = defineProps<{
 
 // Interfaces
 interface InitiativeState {
-  projectRouteName: RouteName;
   projectService: ProjectService<Project>;
 }
 
 // Constants
 const ELECTRIFICATION_INITIATIVE_STATE: InitiativeState = {
-  projectRouteName: RouteName.EXT_ELECTRIFICATION_PROJECT,
   projectService: electrificationProjectService
 };
 
 const GENERAL_INITIATIVE_STATE: InitiativeState = {
-  projectRouteName: RouteName.EXT_GENERAL_PROJECT,
   projectService: generalProjectService
 };
 
 const HOUSING_INITIATIVE_STATE: InitiativeState = {
-  projectRouteName: RouteName.EXT_HOUSING_PROJECT,
   projectService: housingProjectService
 };
 
@@ -80,7 +76,7 @@ function confirmSubmit(data: GenericObject) {
 
 function onCancel() {
   router.push({
-    name: initiativeState.value.projectRouteName,
+    name: RouteName.EXT_PROJECT,
     params: {
       projectId
     }
@@ -111,7 +107,7 @@ async function onSubmit(data: FormSchemaType) {
       payload.length > 1 ? t('views.e.permitAddView.success.multiple') : t('views.e.permitAddView.success.single')
     );
     router.push({
-      name: initiativeState.value.projectRouteName,
+      name: RouteName.EXT_PROJECT,
       params: {
         projectId
       }
@@ -144,7 +140,7 @@ onMounted(async () => {
       formStore.setFormState(FormState.UNLOCKED);
     } catch {
       toast.error(t('views.e.projectView.toastProjectLoadFailed'));
-      router.replace({ name: initiativeState.value.projectRouteName, params: { projectId } });
+      router.replace({ name: RouteName.EXT_PROJECT, params: { projectId } });
       return;
     }
   } catch (e) {

@@ -8,7 +8,7 @@ import { shallowMount } from '@vue/test-utils';
 import ContactPage from '@/components/contact/ContactPage.vue';
 import { contactService, housingProjectService, enquiryService, userService } from '@/services';
 import { ContactPreference, ProjectRelationship } from '@/utils/enums/projectCommon';
-import { contactRouteNameKey, projectServiceKey } from '@/utils/keys';
+import { projectServiceKey } from '@/utils/keys';
 import { ref } from 'vue';
 import { testContactDefaults } from '../../../fixtures';
 
@@ -62,7 +62,6 @@ const wrapperSettings = () => ({
       ToastService
     ],
     provide: {
-      [contactRouteNameKey as symbol]: ref('route-name'),
       [projectServiceKey as symbol]: ref({ foo: vi.fn() })
     },
     stubs: [

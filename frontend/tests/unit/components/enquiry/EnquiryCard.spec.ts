@@ -9,8 +9,6 @@ import { userService } from '@/services';
 import { ApplicationStatus, EnquirySubmittedMethod, SubmissionType } from '@/utils/enums/projectCommon';
 
 import type { Enquiry, User } from '@/types';
-import { projectEnquiryRouteNameKey } from '@/utils/keys';
-import { ref } from 'vue';
 import { testEnquiryDefaults } from '../../../fixtures';
 
 const searchUsersSpy = vi.spyOn(userService, 'searchUsers');
@@ -56,9 +54,6 @@ const wrapperSettings = (testEnquiryProp = testEnquiry) => ({
       ConfirmationService,
       ToastService
     ],
-    provide: {
-      [projectEnquiryRouteNameKey as symbol]: ref('route-name')
-    },
     stubs: ['font-awesome-icon', 'router-link']
   }
 });

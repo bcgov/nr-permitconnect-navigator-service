@@ -6,15 +6,9 @@ import { useI18n } from 'vue-i18n';
 import EnquiryIntakeForm from '@/components/enquiry/EnquiryIntakeForm.vue';
 import { permitService, housingProjectService, electrificationProjectService, generalProjectService } from '@/services';
 import { useProjectStore, usePermitStore, useAppStore, useFormStore } from '@/store';
-import { Initiative, RouteName } from '@/utils/enums/application';
+import { Initiative } from '@/utils/enums/application';
 import { FormState, FormType } from '@/utils/enums/projectCommon';
-import {
-  enquiryConfirmRouteNameKey,
-  enquiryPermitConfirmRouteNameKey,
-  enquiryProjectConfirmRouteNameKey,
-  enquiryRouteNameKey,
-  projectServiceKey
-} from '@/utils/keys';
+import { projectServiceKey } from '@/utils/keys';
 import { generalErrorHandler } from '@/utils/utils';
 
 import type { Ref } from 'vue';
@@ -33,35 +27,19 @@ const {
 
 // Interfaces
 interface InitiativeState {
-  enquiryConfirmRouteName?: RouteName;
-  enquiryIntakeRouteName?: RouteName;
-  enquiryPermitConfirmRouteName: RouteName;
-  enquiryProjectConfirmRouteName: RouteName;
   projectService: ProjectService<Project>;
 }
 
 // Constants
 const ELECTRIFICATION_INITIATIVE_STATE: InitiativeState = {
-  enquiryConfirmRouteName: RouteName.EXT_GENERAL_ENQUIRY_CONFIRMATION,
-  enquiryIntakeRouteName: RouteName.EXT_GENERAL_ENQUIRY_INTAKE,
-  enquiryPermitConfirmRouteName: RouteName.EXT_ELECTRIFICATION_PROJECT_PERMIT_ENQUIRY_CONFIRMATION,
-  enquiryProjectConfirmRouteName: RouteName.EXT_ELECTRIFICATION_PROJECT_ENQUIRY_CONFIRMATION,
   projectService: electrificationProjectService
 };
 
 const GENERAL_INITIATIVE_STATE: InitiativeState = {
-  enquiryConfirmRouteName: RouteName.EXT_GENERAL_ENQUIRY_CONFIRMATION,
-  enquiryIntakeRouteName: RouteName.EXT_GENERAL_ENQUIRY_INTAKE,
-  enquiryPermitConfirmRouteName: RouteName.EXT_GENERAL_PROJECT_PERMIT_ENQUIRY_CONFIRMATION,
-  enquiryProjectConfirmRouteName: RouteName.EXT_GENERAL_PROJECT_ENQUIRY_CONFIRMATION,
   projectService: generalProjectService
 };
 
 const HOUSING_INITIATIVE_STATE: InitiativeState = {
-  enquiryConfirmRouteName: RouteName.EXT_HOUSING_ENQUIRY_CONFIRMATION,
-  enquiryIntakeRouteName: RouteName.EXT_HOUSING_ENQUIRY_INTAKE,
-  enquiryPermitConfirmRouteName: RouteName.EXT_HOUSING_PROJECT_PERMIT_ENQUIRY_CONFIRMATION,
-  enquiryProjectConfirmRouteName: RouteName.EXT_HOUSING_PROJECT_ENQUIRY_CONFIRMATION,
   projectService: housingProjectService
 };
 
@@ -81,15 +59,7 @@ const initiativeState: Ref<InitiativeState> = ref(HOUSING_INITIATIVE_STATE);
 const loading: Ref<boolean> = ref(true);
 
 // Providers
-const provideEnquiryConfirmRouteName = computed(() => initiativeState.value.enquiryConfirmRouteName);
-const provideEnquiryPermitConfirmRouteName = computed(() => initiativeState.value.enquiryPermitConfirmRouteName);
-const provideEnquiryProjectConfirmRouteName = computed(() => initiativeState.value.enquiryProjectConfirmRouteName);
-const provideEnquiryIntakeRouteName = computed(() => initiativeState.value.enquiryIntakeRouteName);
 const provideProjectService = computed(() => initiativeState.value.projectService);
-provide(enquiryConfirmRouteNameKey, provideEnquiryConfirmRouteName);
-provide(enquiryPermitConfirmRouteNameKey, provideEnquiryPermitConfirmRouteName);
-provide(enquiryProjectConfirmRouteNameKey, provideEnquiryProjectConfirmRouteName);
-provide(enquiryRouteNameKey, provideEnquiryIntakeRouteName);
 provide(projectServiceKey, provideProjectService);
 
 // Actions

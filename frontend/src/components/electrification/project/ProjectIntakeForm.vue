@@ -136,7 +136,7 @@ async function onSubmit(data: FormSchemaType) {
 
     if (response.activityId && response.electrificationProjectId) {
       router.push({
-        name: RouteName.EXT_ELECTRIFICATION_INTAKE_CONFIRMATION,
+        name: RouteName.EXT_INTAKE_CONFIRMATION,
         params: {
           projectId: response.electrificationProjectId
         }
@@ -193,7 +193,7 @@ onBeforeMount(async () => {
     }
   } catch (e) {
     generalErrorHandler(e, t('projectIntakeForm.load.failed'));
-    router.replace({ name: RouteName.EXT_ELECTRIFICATION });
+    router.replace({ name: RouteName.EXT_INITIATIVE });
   }
 });
 </script>

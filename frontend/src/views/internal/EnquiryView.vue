@@ -18,12 +18,7 @@ import {
 import { useAppStore, useAuthZStore, useEnquiryStore, useProjectStore } from '@/store';
 import { ATS_ENQUIRY_TYPE_CODE_ENQUIRY_SUFFIX } from '@/utils/constants/projectCommon';
 import { Action, Initiative, Resource, RouteName } from '@/utils/enums/application';
-import {
-  atsEnquiryPartnerAgenciesKey,
-  atsEnquiryTypeCodeKey,
-  projectRouteNameKey,
-  projectServiceKey
-} from '@/utils/keys';
+import { atsEnquiryPartnerAgenciesKey, atsEnquiryTypeCodeKey, projectServiceKey } from '@/utils/keys';
 import { generalErrorHandler, toTitleCase } from '@/utils/utils';
 
 import type { Ref } from 'vue';
@@ -44,9 +39,6 @@ const {
 interface InitiativeState {
   atsEnquiryPartnerAgencies: Initiative;
   atsEnquiryTypeCode: string;
-  enquiryNoteRouteName: RouteName;
-  projectEnquiryNoteRouteName: RouteName;
-  projectRouteName: RouteName;
   projectService: DraftableProjectService<Project, unknown>;
 }
 
@@ -54,27 +46,18 @@ interface InitiativeState {
 const ELECTRIFICATION_INITIATIVE_STATE: InitiativeState = {
   atsEnquiryPartnerAgencies: Initiative.ELECTRIFICATION,
   atsEnquiryTypeCode: toTitleCase(Initiative.ELECTRIFICATION) + ATS_ENQUIRY_TYPE_CODE_ENQUIRY_SUFFIX,
-  enquiryNoteRouteName: RouteName.INT_ELECTRIFICATION_ENQUIRY_NOTE,
-  projectEnquiryNoteRouteName: RouteName.INT_ELECTRIFICATION_PROJECT_ENQUIRY_NOTE,
-  projectRouteName: RouteName.INT_ELECTRIFICATION_PROJECT,
   projectService: electrificationProjectService
 };
 
 const GENERAL_INITIATIVE_STATE: InitiativeState = {
   atsEnquiryPartnerAgencies: Initiative.GENERAL,
   atsEnquiryTypeCode: toTitleCase(Initiative.GENERAL) + ATS_ENQUIRY_TYPE_CODE_ENQUIRY_SUFFIX,
-  enquiryNoteRouteName: RouteName.INT_GENERAL_ENQUIRY_NOTE,
-  projectEnquiryNoteRouteName: RouteName.INT_GENERAL_PROJECT_ENQUIRY_NOTE,
-  projectRouteName: RouteName.INT_GENERAL_PROJECT,
   projectService: generalProjectService
 };
 
 const HOUSING_INITIATIVE_STATE: InitiativeState = {
   atsEnquiryPartnerAgencies: Initiative.HOUSING,
   atsEnquiryTypeCode: toTitleCase(Initiative.HOUSING) + ATS_ENQUIRY_TYPE_CODE_ENQUIRY_SUFFIX,
-  enquiryNoteRouteName: RouteName.INT_HOUSING_ENQUIRY_NOTE,
-  projectEnquiryNoteRouteName: RouteName.INT_HOUSING_PROJECT_ENQUIRY_NOTE,
-  projectRouteName: RouteName.INT_HOUSING_PROJECT,
   projectService: housingProjectService
 };
 
@@ -97,17 +80,15 @@ const loading: Ref<boolean> = ref(true);
 const noteHistoryCreatedByFullnames: Ref<{ noteHistoryId: string; createdByFullname: string }[]> = ref([]);
 
 const getNoteRouteName = computed(() => {
-  return projectId ? initiativeState.value.projectEnquiryNoteRouteName : initiativeState.value.enquiryNoteRouteName;
+  return projectId ? RouteName.INT_PROJECT_ENQUIRY_NOTE : RouteName.INT_ENQUIRY_NOTE;
 });
 
 // Providers
 const provideAtsEnquiryPartnerAgencies = computed(() => initiativeState.value.atsEnquiryPartnerAgencies);
 const provideAtsEnquiryTypeCode = computed(() => initiativeState.value.atsEnquiryTypeCode);
-const provideProjectRouteName = computed(() => initiativeState.value.projectRouteName);
 const provideProjectService = computed(() => initiativeState.value.projectService);
 provide(atsEnquiryPartnerAgenciesKey, provideAtsEnquiryPartnerAgencies);
 provide(atsEnquiryTypeCodeKey, provideAtsEnquiryTypeCode);
-provide(projectRouteNameKey, provideProjectRouteName);
 provide(projectServiceKey, provideProjectService);
 
 // Actions
@@ -226,7 +207,7 @@ onBeforeMount(async () => {
             {{ t('views.i.enquiryView.linkedActivity') }}
             <router-link
               :to="{
-                name: initiativeState.projectRouteName,
+                name: RouteName.INT_PROJECT,
                 params: { projectId: relatedProject.projectId }
               }"
             >

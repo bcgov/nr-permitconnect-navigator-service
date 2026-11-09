@@ -174,7 +174,7 @@ describe('ProjectIntakeForm', () => {
       await flushPromises();
 
       expect(mockToastError).toHaveBeenCalled();
-      expect(mockRouter.replace).toHaveBeenCalledWith({ name: RouteName.EXT_ELECTRIFICATION });
+      expect(mockRouter.replace).toHaveBeenCalledWith({ name: RouteName.EXT_INITIATIVE });
     });
 
     it('populates initial values from a draft, including org book options when a business is present', () => {
@@ -310,7 +310,7 @@ describe('ProjectIntakeForm', () => {
         })
       );
       expect(mockRouter.push).toHaveBeenCalledWith({
-        name: RouteName.EXT_ELECTRIFICATION_INTAKE_CONFIRMATION,
+        name: RouteName.EXT_INTAKE_CONFIRMATION,
         params: { projectId: 'project-1' }
       });
     });

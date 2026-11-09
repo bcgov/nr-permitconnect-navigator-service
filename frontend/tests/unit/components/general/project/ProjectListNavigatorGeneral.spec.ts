@@ -5,7 +5,7 @@ import { mount, RouterLinkStub } from '@vue/test-utils';
 import ProjectListNavigatorGeneral from '@/components/general/project/ProjectListNavigatorGeneral.vue';
 import { Column } from '@/lib/primevue';
 import { Action, Initiative, Resource, RouteName } from '@/utils/enums/application';
-import { projectRouteNameKey, resourceKey } from '@/utils/keys';
+import { resourceKey } from '@/utils/keys';
 
 import { mountComponent } from '../../../../mountComponent';
 
@@ -46,7 +46,6 @@ function mountProjectListNavigatorGeneral(
       authz: { permissions }
     },
     provide: {
-      [projectRouteNameKey as symbol]: ref(RouteName.INT_GENERAL_PROJECT),
       [resourceKey as symbol]: ref(Resource.GENERAL_PROJECT),
       // Mounted without a real `<DataTable>` ancestor (see `renderColumnBody`
       // above), so `<Column>`'s own `inject: ['$columns']` would otherwise
@@ -121,7 +120,7 @@ describe('ProjectListNavigatorGeneral', () => {
 
       expect(cell.find('[data-projectname]').text()).toBe(testProject.projectName);
       expect(cell.findComponent(RouterLinkStub).props('to')).toEqual({
-        name: RouteName.INT_GENERAL_PROJECT,
+        name: RouteName.INT_PROJECT,
         params: { projectId: testProject.projectId }
       });
     });
@@ -140,7 +139,7 @@ describe('ProjectListNavigatorGeneral', () => {
 
       expect(cell.findComponent(RouterLinkStub).exists()).toBe(true);
       expect(cell.findComponent(RouterLinkStub).props('to')).toEqual({
-        name: RouteName.INT_GENERAL_PROJECT,
+        name: RouteName.INT_PROJECT,
         params: { projectId: testProject.projectId }
       });
     });

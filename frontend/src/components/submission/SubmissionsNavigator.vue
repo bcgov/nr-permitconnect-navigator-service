@@ -22,8 +22,7 @@ import {
   useToast
 } from '@/lib/primevue';
 import { useAppStore, useAuthNStore, useAuthZStore } from '@/store';
-import { BRING_FORWARD_ROUTE_MAP } from '@/utils/constants/application';
-import { Action, GroupName, Initiative, Resource, StorageKey } from '@/utils/enums/application';
+import { Action, GroupName, Initiative, Resource, RouteName, StorageKey } from '@/utils/enums/application';
 import { NoteType } from '@/utils/enums/projectCommon';
 import { formatDate } from '@/utils/formatters';
 import { projectServiceKey } from '@/utils/keys';
@@ -102,10 +101,8 @@ function getBfRouteName(bf: BringForward) {
     return undefined;
   }
 
-  const routes = BRING_FORWARD_ROUTE_MAP[initiative];
-
-  if (bf.projectId) return routes.project;
-  if (bf.enquiryId) return routes.enquiry;
+  if (bf.projectId) return RouteName.INT_PROJECT_NOTE;
+  if (bf.enquiryId) return RouteName.INT_ENQUIRY_NOTE;
 
   return undefined;
 }

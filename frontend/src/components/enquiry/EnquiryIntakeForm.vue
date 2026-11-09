@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { storeToRefs } from 'pinia';
 import { Form, useSetFieldValue } from 'vee-validate';
-import { computed, inject, onBeforeMount, ref } from 'vue';
+import { computed, onBeforeMount, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { useRouter } from 'vue-router';
 
@@ -10,13 +10,8 @@ import { CollectionDisclaimer, ContactCardIntakeForm, TextAreaCard } from '@/com
 import { Button, Card, useConfirm, useToast } from '@/lib/primevue';
 import { enquiryService } from '@/services';
 import { useContactStore, useFormStore } from '@/store';
+import { RouteName } from '@/utils/enums/application';
 import { ActivityContactRole, FormState } from '@/utils/enums/projectCommon';
-import {
-  enquiryConfirmRouteNameKey,
-  enquiryPermitConfirmRouteNameKey,
-  enquiryProjectConfirmRouteNameKey,
-  enquiryRouteNameKey
-} from '@/utils/keys';
 import { generalErrorHandler } from '@/utils/utils';
 import { toTypedSchema } from '@/utils/zodSchema';
 import { enquiryIntakeFormSchema } from '@/validators/enquiryIntakeFormSchema';
@@ -37,12 +32,6 @@ const {
   project?: Project;
   permit?: Permit;
 }>();
-
-// Injections
-const enquiryConfirmRouteName = inject(enquiryConfirmRouteNameKey);
-const enquiryPermitConfirmRouteName = inject(enquiryPermitConfirmRouteNameKey);
-const enquiryProjectConfirmRouteName = inject(enquiryProjectConfirmRouteNameKey);
-const enquiryRouteName = inject(enquiryRouteNameKey);
 
 // Composables
 const { t } = useI18n();
@@ -80,21 +69,21 @@ function confirmSubmit(data: GenericObject) {
 function getEnquiryConfirmationRoute(enquiry: Enquiry) {
   if (isOnlyProjectRelated.value) {
     return {
-      name: enquiryProjectConfirmRouteName?.value,
+      name: RouteName.EXT_PROJECT_ENQUIRY_CONFIRMATION,
       params: {
         enquiryId: enquiry.enquiryId
       }
     };
   } else if (isPermitRelated.value) {
     return {
-      name: enquiryPermitConfirmRouteName?.value,
+      name: RouteName.EXT_PROJECT_PERMIT_ENQUIRY_CONFIRMATION,
       params: {
         enquiryId: enquiry.enquiryId
       }
     };
   } else {
     return {
-      name: enquiryConfirmRouteName?.value,
+      name: RouteName.EXT_ENQUIRY_CONFIRMATION,
       params: {
         enquiryId: enquiry.enquiryId
       }
@@ -172,7 +161,7 @@ onBeforeMount(async () => {
       }
     };
   } catch (e) {
-    router.replace({ name: enquiryRouteName?.value });
+    router.replace({ name: RouteName.EXT_ENQUIRY_INTAKE });
     generalErrorHandler(e, t('enquiryIntakeForm.load.failed'));
   }
 });

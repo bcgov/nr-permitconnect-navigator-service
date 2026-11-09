@@ -1,18 +1,14 @@
 <script setup lang="ts">
 import { storeToRefs } from 'pinia';
-import { inject, ref } from 'vue';
+import { ref } from 'vue';
 import { useRouter } from 'vue-router';
 
 import NoteHistoryCard from '@/components/note/NoteHistoryCard.vue';
 import { Button } from '@/lib/primevue';
 import { useAppStore, useAuthZStore, useProjectStore } from '@/store';
-import { Action, Resource } from '@/utils/enums/application';
-import { projectNoteRouteNameKey } from '@/utils/keys';
+import { Action, Resource, RouteName } from '@/utils/enums/application';
 
 import type { Ref } from 'vue';
-
-// Injections
-const projectNoteRouteName = inject(projectNoteRouteNameKey);
 
 // Composables
 const router = useRouter();
@@ -28,7 +24,7 @@ const noteHistoryCreatedByFullnames: Ref<{ noteHistoryId: string; createdByFulln
 // Actions
 function toEditNote(noteHistoryId: string) {
   router.push({
-    name: projectNoteRouteName?.value,
+    name: RouteName.INT_PROJECT_NOTE,
     params: {
       noteHistoryId: noteHistoryId,
       projectId: getProject.value?.projectId
@@ -47,7 +43,7 @@ function toEditNote(noteHistoryId: string) {
         :disabled="getProjectIsCompleted || !useAuthZStore().can(getInitiative, Resource.NOTE, Action.CREATE)"
         @click="
           router.push({
-            name: projectNoteRouteName,
+            name: RouteName.INT_PROJECT_NOTE,
             params: {
               projectId: getProject?.projectId
             }

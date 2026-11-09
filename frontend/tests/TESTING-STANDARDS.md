@@ -48,7 +48,7 @@ beforeEach(() => {
 });
 
 // later, in a test:
-expect(mockRouter.replace).toHaveBeenCalledWith({ name: RouteName.EXT_GENERAL });
+expect(mockRouter.replace).toHaveBeenCalledWith({ name: RouteName.EXT_INITIATIVE });
 ```
 
 If a spec needs `useRoute()` to return different query params per test

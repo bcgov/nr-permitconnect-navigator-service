@@ -5,9 +5,9 @@ import { flushPromises, mount, RouterLinkStub } from '@vue/test-utils';
 import RelatedEnquiryListProponent from '@/components/enquiry/RelatedEnquiryListProponent.vue';
 import { Column } from '@/lib/primevue';
 import { contactService } from '@/services';
-import { GroupName } from '@/utils/enums/application';
+import { GroupName, RouteName } from '@/utils/enums/application';
 import { EnquirySubmittedMethod } from '@/utils/enums/projectCommon';
-import { enquiryRouteNameKey, navigationPermissionKey } from '@/utils/keys';
+import { navigationPermissionKey } from '@/utils/keys';
 
 import { mountComponent } from '../../../mountComponent';
 
@@ -44,7 +44,6 @@ function mountRelatedEnquiryListProponent(
     props: { loading, enquiries, projectId },
     piniaState: { authz: { groups: canNavigateGroups } },
     provide: {
-      [enquiryRouteNameKey as symbol]: ref('enquiry-route'),
       [navigationPermissionKey as symbol]: ref('some-permission'),
       // Mounted without a real `<DataTable>` ancestor (see `renderColumnBody`),
       // so `<Column>`'s `inject: ['$columns']` would otherwise warn.
@@ -138,7 +137,7 @@ describe('RelatedEnquiryListProponent', () => {
       const cell = renderColumnBody(findColumnByField(wrapper, 'activityId'), withRelated);
 
       expect(cell.findComponent(RouterLinkStub).props('to')).toEqual({
-        name: 'enquiry-route',
+        name: RouteName.EXT_PROJECT_RELATED_ENQUIRY,
         params: { enquiryId: withRelated.enquiryId, projectId: 'project-1' }
       });
     });
@@ -148,7 +147,7 @@ describe('RelatedEnquiryListProponent', () => {
       const cell = renderColumnBody(findColumnByField(wrapper, 'activityId'), testEnquiry);
 
       expect(cell.findComponent(RouterLinkStub).props('to')).toEqual({
-        name: 'enquiry-route',
+        name: RouteName.EXT_PROJECT_RELATED_ENQUIRY,
         params: { enquiryId: testEnquiry.enquiryId }
       });
     });

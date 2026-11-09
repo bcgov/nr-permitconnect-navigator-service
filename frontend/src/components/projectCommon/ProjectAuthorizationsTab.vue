@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import { storeToRefs } from 'pinia';
-import { inject } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { useRouter } from 'vue-router';
 
@@ -8,11 +7,7 @@ import AuthorizationCard from '@/components/authorization/AuthorizationCard.vue'
 import AuthorizationCardLite from '@/components/authorization/AuthorizationCardLite.vue';
 import { Button } from '@/lib/primevue';
 import { useAppStore, useAuthZStore, useProjectStore } from '@/store';
-import { Action, Resource } from '@/utils/enums/application';
-import { projectAuthorizationRouteNameKey } from '@/utils/keys';
-
-// Injections
-const projectAuthorizationRouteName = inject(projectAuthorizationRouteNameKey);
+import { Action, Resource, RouteName } from '@/utils/enums/application';
 
 // Composables
 const { t } = useI18n();
@@ -37,7 +32,7 @@ const {
 // Actions
 function toAuthorization(authId: string) {
   router.push({
-    name: projectAuthorizationRouteName?.value,
+    name: RouteName.INT_PROJECT_AUTHORIZATION,
     params: {
       permitId: authId,
       projectId: getProject.value?.projectId
@@ -58,7 +53,7 @@ function toAuthorization(authId: string) {
         :disabled="getProjectIsCompleted || !useAuthZStore().can(getInitiative, Resource.PERMIT, Action.CREATE)"
         @click="
           router.push({
-            name: projectAuthorizationRouteName,
+            name: RouteName.INT_PROJECT_AUTHORIZATION,
             params: {
               projectId: getProject?.projectId
             }

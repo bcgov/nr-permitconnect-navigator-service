@@ -3,9 +3,9 @@ import { inject } from 'vue';
 
 import { Button, Column } from '@/lib/primevue';
 import { useAppStore, useAuthZStore } from '@/store';
-import { Action, BasicResponse } from '@/utils/enums/application';
+import { Action, BasicResponse, RouteName } from '@/utils/enums/application';
 import { formatDate } from '@/utils/formatters';
-import { projectRouteNameKey, resourceKey } from '@/utils/keys';
+import { resourceKey } from '@/utils/keys';
 
 import type { Project } from '@/types';
 
@@ -18,7 +18,6 @@ const selection = defineModel<Project | undefined>('selection');
 
 // Injections
 const projectResource = inject(resourceKey);
-const projectRoute = inject(projectRouteNameKey);
 </script>
 
 <template>
@@ -33,7 +32,7 @@ const projectRoute = inject(projectRouteNameKey);
       <div :data-projectName="data.projectName">
         <router-link
           :to="{
-            name: projectRoute,
+            name: RouteName.INT_PROJECT,
             params: { projectId: data.projectId }
           }"
         >
@@ -57,7 +56,7 @@ const projectRoute = inject(projectRouteNameKey);
         <div v-else>
           <router-link
             :to="{
-              name: projectRoute,
+              name: RouteName.INT_PROJECT,
               params: { projectId: data.projectId }
             }"
           >

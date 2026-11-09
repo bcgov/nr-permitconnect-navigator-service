@@ -1,15 +1,8 @@
 import { flushPromises } from '@vue/test-utils';
-import { ref } from 'vue';
 
 import EnquiryIntakeForm from '@/components/enquiry/EnquiryIntakeForm.vue';
 import { contactService, enquiryService, housingProjectService } from '@/services';
 import { ContactPreference, ProjectRelationship } from '@/utils/enums/projectCommon';
-import {
-  enquiryConfirmRouteNameKey,
-  enquiryPermitConfirmRouteNameKey,
-  enquiryProjectConfirmRouteNameKey,
-  enquiryRouteNameKey
-} from '@/utils/keys';
 
 import { testContactDefaults } from '../../../fixtures';
 import { mockRouter, resetMockRouter } from '../../../mockRouter';
@@ -74,12 +67,6 @@ searchContactsSpy.mockResolvedValue([sampleContact]);
 function mountEnquiryIntakeForm() {
   const { wrapper } = mountComponent(EnquiryIntakeForm, {
     piniaState: { auth: { user: {} } },
-    provide: {
-      [enquiryConfirmRouteNameKey]: ref('route-name'),
-      [enquiryPermitConfirmRouteNameKey]: ref('route-name'),
-      [enquiryProjectConfirmRouteNameKey]: ref('route-name'),
-      [enquiryRouteNameKey]: ref('route-name')
-    },
     stubs: {
       CollectionDisclaimer: true,
       FormNavigationGuard: true,

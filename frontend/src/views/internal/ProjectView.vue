@@ -24,13 +24,7 @@ import {
 } from '@/services';
 import { useAppStore, useProjectStore } from '@/store';
 import { Initiative, RouteName } from '@/utils/enums/application';
-import {
-  projectAuthorizationRouteNameKey,
-  projectEnquiryRouteNameKey,
-  projectNoteRouteNameKey,
-  projectServiceKey,
-  updateLiveNameKey
-} from '@/utils/keys';
+import { projectServiceKey, updateLiveNameKey } from '@/utils/keys';
 import { generalErrorHandler, getFilenameAndExtension } from '@/utils/utils';
 
 import type { Ref } from 'vue';
@@ -44,35 +38,19 @@ const { initialTab = '0', projectId } = defineProps<{
 
 // Interfaces
 interface InitiativeState {
-  projectAuthorizationRouteName: RouteName;
-  projectEnquiryRouteName: RouteName;
-  projectNoteRouteName: RouteName;
-  projectProponentName: RouteName;
   projectService: DraftableProjectService<Project, unknown>;
 }
 
 // Constants
 const ELECTRIFICATION_INITIATIVE_STATE: InitiativeState = {
-  projectAuthorizationRouteName: RouteName.INT_ELECTRIFICATION_PROJECT_AUTHORIZATION,
-  projectEnquiryRouteName: RouteName.INT_ELECTRIFICATION_PROJECT_ENQUIRY,
-  projectNoteRouteName: RouteName.INT_ELECTRIFICATION_PROJECT_NOTE,
-  projectProponentName: RouteName.INT_ELECTRIFICATION_PROJECT_PROPONENT,
   projectService: electrificationProjectService
 };
 
 const GENERAL_INITIATIVE_STATE: InitiativeState = {
-  projectAuthorizationRouteName: RouteName.INT_GENERAL_PROJECT_AUTHORIZATION,
-  projectEnquiryRouteName: RouteName.INT_GENERAL_PROJECT_ENQUIRY,
-  projectNoteRouteName: RouteName.INT_GENERAL_PROJECT_NOTE,
-  projectProponentName: RouteName.INT_GENERAL_PROJECT_PROPONENT,
   projectService: generalProjectService
 };
 
 const HOUSING_INITIATIVE_STATE: InitiativeState = {
-  projectAuthorizationRouteName: RouteName.INT_HOUSING_PROJECT_AUTHORIZATION,
-  projectEnquiryRouteName: RouteName.INT_HOUSING_PROJECT_ENQUIRY,
-  projectNoteRouteName: RouteName.INT_HOUSING_PROJECT_NOTE,
-  projectProponentName: RouteName.INT_HOUSING_PROJECT_PROPONENT,
   projectService: housingProjectService
 };
 
@@ -102,13 +80,7 @@ const loading: Ref<boolean> = ref(true);
 const noteHistoryCreatedByFullnames: Ref<{ noteHistoryId: string; createdByFullname: string }[]> = ref([]);
 
 // Providers
-const provideProjectNoteRouteName = computed(() => initiativeState.value.projectNoteRouteName);
-const provideProjectAuthorizationRouteName = computed(() => initiativeState.value.projectAuthorizationRouteName);
-const provideProjectEnquiryRouteName = computed(() => initiativeState.value.projectEnquiryRouteName);
 const provideProjectService = computed(() => initiativeState.value.projectService);
-provide(projectNoteRouteNameKey, provideProjectNoteRouteName);
-provide(projectAuthorizationRouteNameKey, provideProjectAuthorizationRouteName);
-provide(projectEnquiryRouteNameKey, provideProjectEnquiryRouteName);
 provide(projectServiceKey, provideProjectService);
 provide(updateLiveNameKey, updateLiveName);
 
@@ -206,7 +178,7 @@ onBeforeMount(async () => {
       outlined
       @click="
         router.push({
-          name: initiativeState.projectProponentName,
+          name: RouteName.INT_PROJECT_PROPONENT,
           params: {
             projectId: projectId
           }

@@ -181,7 +181,7 @@ async function onSubmit(data: FormSchemaType) {
 
     if (response.activityId && response.housingProjectId) {
       router.push({
-        name: RouteName.EXT_HOUSING_INTAKE_CONFIRMATION,
+        name: RouteName.EXT_INTAKE_CONFIRMATION,
         params: {
           projectId: response.housingProjectId
         }
@@ -276,7 +276,7 @@ onBeforeMount(() => {
     }
   } catch (e) {
     generalErrorHandler(e, t('projectIntakeForm.load.failed'));
-    router.replace({ name: RouteName.EXT_GENERAL });
+    router.replace({ name: RouteName.EXT_INITIATIVE });
   }
 });
 

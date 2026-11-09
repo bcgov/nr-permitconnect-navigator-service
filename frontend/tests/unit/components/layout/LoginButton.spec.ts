@@ -17,7 +17,7 @@ vi.mock('@/store/authnStore', () => ({
 // `mockRouter` only covers `push`/`replace` -- this component also reads
 // `router.currentRoute`, which no other spec needs yet, so it's extended
 // locally rather than added to the shared mock.
-const mockCurrentRoute = ref<{ name: RouteName | undefined }>({ name: RouteName.INT_HOUSING_PROJECT });
+const mockCurrentRoute = ref<{ name: RouteName | undefined }>({ name: RouteName.INT_PROJECT });
 
 vi.mock('vue-router', () => ({
   useRouter: () => ({ ...mockRouter, currentRoute: mockCurrentRoute })
@@ -35,7 +35,7 @@ beforeEach(() => {
   vi.clearAllMocks();
   resetMockAuthNStore();
   resetMockRouter();
-  mockCurrentRoute.value = { name: RouteName.INT_HOUSING_PROJECT };
+  mockCurrentRoute.value = { name: RouteName.INT_PROJECT };
 });
 
 // Tests
@@ -44,7 +44,7 @@ describe('LoginButton', () => {
   describe('rendering', () => {
     it('renders a login button on an eligible route while unauthenticated', () => {
       mockAuthNStore.getIsAuthenticated.value = false;
-      mockCurrentRoute.value = { name: RouteName.INT_HOUSING_PROJECT };
+      mockCurrentRoute.value = { name: RouteName.INT_PROJECT };
 
       const { wrapper } = mountLoginButton();
 
@@ -82,7 +82,7 @@ describe('LoginButton', () => {
   describe('user interaction', () => {
     it('navigates to the login route when the login button is clicked', async () => {
       mockAuthNStore.getIsAuthenticated.value = false;
-      mockCurrentRoute.value = { name: RouteName.INT_HOUSING_PROJECT };
+      mockCurrentRoute.value = { name: RouteName.INT_PROJECT };
 
       const { wrapper } = mountLoginButton();
       await wrapper.find('button').trigger('click');

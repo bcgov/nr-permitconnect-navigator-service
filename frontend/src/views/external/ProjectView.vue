@@ -29,7 +29,7 @@ import { NavigationPermission } from '@/store/authzStore';
 import { UUID_V4_PATTERN } from '@/utils/constants/application';
 import { Initiative, RouteName } from '@/utils/enums/application';
 import { ActivityContactRole, SubmissionType } from '@/utils/enums/projectCommon';
-import { enquiryRouteNameKey, navigationPermissionKey } from '@/utils/keys';
+import { navigationPermissionKey } from '@/utils/keys';
 import { generalErrorHandler, isDefined } from '@/utils/utils';
 
 import type { Ref } from 'vue';
@@ -44,55 +44,27 @@ const { initialTab = '0', projectId } = defineProps<{
 
 // Interfaces
 interface InitiativeState {
-  enquiryProjectRouteName: RouteName;
-  enquiryRouteName?: RouteName;
-  initiativeRouteName: RouteName;
   internalNavigationPermission: NavigationPermission;
-  internalProjectProponentAuthorizationRouteName: RouteName;
   navigationPermission: NavigationPermission;
-  projectAuthorizationRouteName: RouteName;
-  projectIntakeRouteName: RouteName;
-  projectPermitAddRouteName: RouteName;
   projectService: ProjectService<Project>;
 }
 
 // Constants
 const ELECTRIFICATION_INITIATIVE_STATE: InitiativeState = {
-  enquiryProjectRouteName: RouteName.EXT_ELECTRIFICATION_PROJECT_ENQUIRY,
-  enquiryRouteName: RouteName.EXT_ELECTRIFICATION_PROJECT_RELATED_ENQUIRY,
-  initiativeRouteName: RouteName.EXT_ELECTRIFICATION,
   internalNavigationPermission: NavigationPermission.INT_ELECTRIFICATION,
-  internalProjectProponentAuthorizationRouteName: RouteName.INT_ELECTRIFICATION_PROJECT_PROPONENT_PERMIT,
   navigationPermission: NavigationPermission.EXT_ELECTRIFICATION,
-  projectAuthorizationRouteName: RouteName.EXT_ELECTRIFICATION_PROJECT_PERMIT,
-  projectIntakeRouteName: RouteName.EXT_ELECTRIFICATION_PROJECT_INTAKE,
-  projectPermitAddRouteName: RouteName.EXT_ELECTRIFICATION_PROJECT_PERMIT_ADD,
   projectService: electrificationProjectService
 };
 
 const GENERAL_INITIATIVE_STATE: InitiativeState = {
-  enquiryProjectRouteName: RouteName.EXT_GENERAL_PROJECT_ENQUIRY,
-  enquiryRouteName: RouteName.EXT_GENERAL_PROJECT_RELATED_ENQUIRY,
-  initiativeRouteName: RouteName.EXT_GENERAL,
   internalNavigationPermission: NavigationPermission.INT_GENERAL,
-  internalProjectProponentAuthorizationRouteName: RouteName.INT_GENERAL_PROJECT_PROPONENT_PERMIT,
   navigationPermission: NavigationPermission.EXT_GENERAL,
-  projectAuthorizationRouteName: RouteName.EXT_GENERAL_PROJECT_PERMIT,
-  projectIntakeRouteName: RouteName.EXT_GENERAL_PROJECT_INTAKE,
-  projectPermitAddRouteName: RouteName.EXT_GENERAL_PROJECT_PERMIT_ADD,
   projectService: generalProjectService
 };
 
 const HOUSING_INITIATIVE_STATE: InitiativeState = {
-  enquiryProjectRouteName: RouteName.EXT_HOUSING_PROJECT_ENQUIRY,
-  enquiryRouteName: RouteName.EXT_HOUSING_PROJECT_RELATED_ENQUIRY,
-  initiativeRouteName: RouteName.EXT_HOUSING,
   internalNavigationPermission: NavigationPermission.INT_HOUSING,
-  internalProjectProponentAuthorizationRouteName: RouteName.INT_HOUSING_PROJECT_PROPONENT_PERMIT,
   navigationPermission: NavigationPermission.EXT_HOUSING,
-  projectAuthorizationRouteName: RouteName.EXT_HOUSING_PROJECT_PERMIT,
-  projectIntakeRouteName: RouteName.EXT_HOUSING_PROJECT_INTAKE,
-  projectPermitAddRouteName: RouteName.EXT_HOUSING_PROJECT_PERMIT_ADD,
   projectService: housingProjectService
 };
 
@@ -127,15 +99,13 @@ const loading: Ref<boolean> = ref(true);
 const noteHistoryVisible: Ref<boolean> = ref(false);
 
 // Providers
-const provideEnquiryRouteName = computed(() => initiativeState.value.enquiryRouteName);
 const provideNavigationPermission = computed(() => initiativeState.value.navigationPermission);
-provide(enquiryRouteNameKey, provideEnquiryRouteName);
 provide(navigationPermissionKey, provideNavigationPermission);
 
 // Actions
 function navigateToSubmissionIntakeView() {
   router.push({
-    name: initiativeState.value.projectIntakeRouteName,
+    name: RouteName.EXT_PROJECT_INTAKE,
     params: { projectId }
   });
 }
@@ -177,7 +147,7 @@ onBeforeMount(async () => {
         enquiriesValue = await enquiryService.listRelatedEnquiries({ activityId: projectValue.activityId });
     } catch {
       toast.error(t('views.e.projectView.toastProjectLoadFailed'));
-      router.replace({ name: initiativeState.value.initiativeRouteName });
+      router.replace({ name: RouteName.EXT_INITIATIVE });
       return;
     }
 
@@ -248,7 +218,7 @@ onBeforeMount(async () => {
           :label="t('views.e.projectView.askMyNavigator')"
           @click="
             router.push({
-              name: initiativeState.enquiryProjectRouteName
+              name: RouteName.EXT_PROJECT_ENQUIRY
             })
           "
         >
@@ -326,7 +296,7 @@ onBeforeMount(async () => {
                 <Button
                   @click="
                     router.push({
-                      name: initiativeState.projectPermitAddRouteName
+                      name: RouteName.EXT_PROJECT_PERMIT_ADD
                     })
                   "
                 >
@@ -346,15 +316,15 @@ onBeforeMount(async () => {
               class="no-underline"
               :to="{
                 name: canNavigate(initiativeState.internalNavigationPermission)
-                  ? initiativeState.internalProjectProponentAuthorizationRouteName
-                  : initiativeState.projectAuthorizationRouteName,
+                  ? RouteName.INT_PROJECT_PROPONENT_PERMIT
+                  : RouteName.EXT_PROJECT_PERMIT,
                 params: { permitId: permit.permitId }
               }"
               @keydown.space.prevent="
                 router.push({
                   name: canNavigate(initiativeState.internalNavigationPermission)
-                    ? initiativeState.internalProjectProponentAuthorizationRouteName
-                    : initiativeState.projectAuthorizationRouteName,
+                    ? RouteName.INT_PROJECT_PROPONENT_PERMIT
+                    : RouteName.EXT_PROJECT_PERMIT,
                   params: { permitId: permit.permitId }
                 })
               "
@@ -377,15 +347,15 @@ onBeforeMount(async () => {
               :key="permit.permitId"
               :to="{
                 name: canNavigate(initiativeState.internalNavigationPermission)
-                  ? initiativeState.internalProjectProponentAuthorizationRouteName
-                  : initiativeState.projectAuthorizationRouteName,
+                  ? RouteName.INT_PROJECT_PROPONENT_PERMIT
+                  : RouteName.EXT_PROJECT_PERMIT,
                 params: { permitId: permit.permitId }
               }"
               @keydown.space.prevent="
                 router.push({
                   name: canNavigate(initiativeState.internalNavigationPermission)
-                    ? initiativeState.internalProjectProponentAuthorizationRouteName
-                    : initiativeState.projectAuthorizationRouteName,
+                    ? RouteName.INT_PROJECT_PROPONENT_PERMIT
+                    : RouteName.EXT_PROJECT_PERMIT,
                   params: { permitId: permit.permitId }
                 })
               "

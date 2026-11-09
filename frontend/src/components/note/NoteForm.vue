@@ -4,7 +4,7 @@ import { storeToRefs } from 'pinia';
 import { Form, type GenericObject } from 'vee-validate';
 import { inject, onBeforeMount, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
-import { useRouter } from 'vue-router';
+import { useRoute, useRouter } from 'vue-router';
 
 import Divider from '@/components/common/Divider.vue';
 import Tooltip from '@/components/common/Tooltip.vue';
@@ -13,10 +13,10 @@ import { Button, Card, Message, ToggleSwitch, useConfirm, useToast } from '@/lib
 import { noteHistoryService, userService } from '@/services';
 import { useAuthZStore, useCodeStore, useEnquiryStore, useProjectStore } from '@/store';
 import { BRING_FORWARD_TYPE_LIST, NOTE_TYPE_LIST } from '@/utils/constants/projectCommon';
-import { GroupName, Resource } from '@/utils/enums/application';
+import { GroupName, Resource, RouteName } from '@/utils/enums/application';
 import { BringForwardType, NoteType } from '@/utils/enums/projectCommon';
 import { formatDate, formatTime } from '@/utils/formatters';
-import { enquiryRouteNameKey, projectEnquiryRouteNameKey, projectRouteNameKey, resourceKey } from '@/utils/keys';
+import { resourceKey } from '@/utils/keys';
 import { scrollToFirstError } from '@/utils/utils';
 import { toTypedSchema } from '@/utils/zodSchema';
 import { createNoteFormSchema } from '@/validators/noteFormSchema';
@@ -33,9 +33,6 @@ const { editable, noteHistory = undefined } = defineProps<{
 }>();
 
 // Injections
-const enquiryRouteName = inject(enquiryRouteNameKey);
-const projectRouteName = inject(projectRouteNameKey);
-const projectEnquiryRouteName = inject(projectEnquiryRouteNameKey);
 const resource = inject(resourceKey);
 
 // Constants
@@ -50,6 +47,7 @@ const authzStore = useAuthZStore();
 const confirmDialog = useConfirm();
 const enquiryStore = useEnquiryStore();
 const projectStore = useProjectStore();
+const route = useRoute();
 const router = useRouter();
 const toast = useToast();
 const { options } = useCodeStore();
@@ -178,7 +176,7 @@ function navigateToOrigin() {
   if (!resource?.value) throw new Error('Resource not defined');
   if (resource.value === Resource.ENQUIRY) {
     router.push({
-      name: projectEnquiryRouteName?.value ?? enquiryRouteName?.value,
+      name: route.params.projectId ? RouteName.INT_PROJECT_ENQUIRY : RouteName.INT_ENQUIRY,
       params: { enquiryId: getEnquiry.value?.enquiryId },
       query: {
         initialTab: NOTES_TAB_INDEX.ENQUIRY
@@ -186,7 +184,7 @@ function navigateToOrigin() {
     });
   } else {
     router.push({
-      name: projectRouteName?.value,
+      name: RouteName.INT_PROJECT,
       params: { projectId: getProject.value?.projectId },
       query: {
         initialTab: NOTES_TAB_INDEX.SUBMISSION

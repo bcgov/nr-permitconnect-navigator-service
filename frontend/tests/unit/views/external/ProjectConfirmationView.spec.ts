@@ -112,9 +112,9 @@ describe('EnquiryConfirmationView.vue', () => {
     {
       initiative: Initiative.ELECTRIFICATION,
       backTo: t('views.e.projectConfirmationView.electrification.backTo'),
-      initiativeRouteName: RouteName.EXT_ELECTRIFICATION,
+      initiativeRouteName: RouteName.EXT_INITIATIVE,
       projectService: electrificationProjectService,
-      projectRouteName: RouteName.EXT_ELECTRIFICATION_PROJECT,
+      projectRouteName: RouteName.EXT_PROJECT,
       message: t('views.e.projectConfirmationView.message', {
         navigator: t('views.e.projectConfirmationView.navigator.electrification')
       })
@@ -122,9 +122,9 @@ describe('EnquiryConfirmationView.vue', () => {
     {
       initiative: Initiative.HOUSING,
       backTo: t('views.e.projectConfirmationView.housing.backTo'),
-      initiativeRouteName: RouteName.EXT_HOUSING,
+      initiativeRouteName: RouteName.EXT_INITIATIVE,
       projectService: housingProjectService,
-      projectRouteName: RouteName.EXT_HOUSING_PROJECT,
+      projectRouteName: RouteName.EXT_PROJECT,
       message: t('views.e.projectConfirmationView.message', {
         navigator: t('views.e.projectConfirmationView.navigator.housing')
       })

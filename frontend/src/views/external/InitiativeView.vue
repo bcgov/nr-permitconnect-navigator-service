@@ -23,12 +23,7 @@ import { Initiative, RouteName } from '@/utils/enums/application';
 import { PermitState } from '@/utils/enums/codeEnums';
 import { ApplicationStatus } from '@/utils/enums/projectCommon';
 import { formatDate } from '@/utils/formatters';
-import {
-  draftableProjectServiceKey,
-  enquiryRouteNameKey,
-  navigationPermissionKey,
-  projectIntakeRouteNameKey
-} from '@/utils/keys';
+import { draftableProjectServiceKey, navigationPermissionKey } from '@/utils/keys';
 import { generalErrorHandler } from '@/utils/utils';
 
 import type { Ref } from 'vue';
@@ -37,13 +32,8 @@ import type { Draft, DraftableProjectService, Enquiry, Permit, Project } from '@
 // Interfaces
 interface InitiativeState {
   draftableProjectService: DraftableProjectService<Project, unknown>;
-  enquiryIntakeRouteName?: RouteName;
-  enquiryRouteName?: RouteName;
   headerText: string;
-  initiativeRouteName: RouteName;
   navigationPermission: NavigationPermission;
-  projectIntakeRouteName: RouteName;
-  projectRouteName: RouteName;
   projectTooltip: string;
 }
 
@@ -56,10 +46,7 @@ const router = useRouter();
 const ELECTRIFICATION_INITIATIVE_STATE: InitiativeState = {
   draftableProjectService: electrificationProjectService,
   headerText: t('views.e.initiativeView.electrification.header'),
-  initiativeRouteName: RouteName.EXT_ELECTRIFICATION,
   navigationPermission: NavigationPermission.EXT_ELECTRIFICATION,
-  projectIntakeRouteName: RouteName.EXT_ELECTRIFICATION_INTAKE,
-  projectRouteName: RouteName.EXT_ELECTRIFICATION_PROJECT,
   projectTooltip: t('views.e.initiativeView.projectsTooltip', {
     project: t('views.e.initiativeView.project.electrification')
   })
@@ -67,13 +54,8 @@ const ELECTRIFICATION_INITIATIVE_STATE: InitiativeState = {
 
 const GENERAL_INITIATIVE_STATE: InitiativeState = {
   draftableProjectService: generalProjectService,
-  enquiryIntakeRouteName: RouteName.EXT_GENERAL_ENQUIRY_INTAKE,
-  enquiryRouteName: RouteName.EXT_GENERAL_ENQUIRY,
   headerText: t('views.e.initiativeView.general.header'),
-  initiativeRouteName: RouteName.EXT_GENERAL,
   navigationPermission: NavigationPermission.EXT_GENERAL,
-  projectIntakeRouteName: RouteName.EXT_GENERAL_INTAKE,
-  projectRouteName: RouteName.EXT_GENERAL_PROJECT,
   projectTooltip: t('views.e.initiativeView.projectsTooltip', {
     project: t('views.e.initiativeView.project.general')
   })
@@ -81,13 +63,8 @@ const GENERAL_INITIATIVE_STATE: InitiativeState = {
 
 const HOUSING_INITIATIVE_STATE: InitiativeState = {
   draftableProjectService: housingProjectService,
-  enquiryIntakeRouteName: RouteName.EXT_HOUSING_ENQUIRY_INTAKE,
-  enquiryRouteName: RouteName.EXT_HOUSING_ENQUIRY,
   headerText: t('views.e.initiativeView.housing.header'),
-  initiativeRouteName: RouteName.EXT_HOUSING,
   navigationPermission: NavigationPermission.EXT_HOUSING,
-  projectIntakeRouteName: RouteName.EXT_HOUSING_INTAKE,
-  projectRouteName: RouteName.EXT_HOUSING_PROJECT,
   projectTooltip: t('views.e.initiativeView.projectsTooltip', {
     project: t('views.e.initiativeView.project.housing')
   })
@@ -109,19 +86,13 @@ const projects: Ref<Project[]> = ref([]);
 
 // Providers
 const provideDraftableProjectService = computed(() => initiativeState.value.draftableProjectService);
-const provideEnquiryRouteName = computed(() => initiativeState.value.enquiryRouteName);
 const provideNavigationPermission = computed(() => initiativeState.value.navigationPermission);
-const provideProjectIntakeRouteName = computed(() => initiativeState.value.projectIntakeRouteName);
 provide(draftableProjectServiceKey, provideDraftableProjectService);
-provide(enquiryRouteNameKey, provideEnquiryRouteName);
 provide(navigationPermissionKey, provideNavigationPermission);
-provide(projectIntakeRouteNameKey, provideProjectIntakeRouteName);
 
 // Actions
 async function createIntake() {
-  router.push({
-    name: provideProjectIntakeRouteName.value
-  });
+  router.push({ name: RouteName.EXT_INTAKE });
 }
 
 const displayedProjectsInOrder = computed(() => {
@@ -231,22 +202,22 @@ onBeforeMount(async () => {
       <div>
         <router-link
           :to="{
-            name: initiativeState.initiativeRouteName,
+            name: RouteName.EXT_INITIATIVE,
             hash: '#projects'
           }"
           class="no-underline"
-          @keydown.space.prevent="router.push({ name: initiativeState.initiativeRouteName, hash: '#projects' })"
+          @keydown.space.prevent="router.push({ name: RouteName.EXT_INITIATIVE, hash: '#projects' })"
         >
           {{ t('views.e.initiativeView.myProjects') }}
         </router-link>
         |
         <router-link
           :to="{
-            name: initiativeState.initiativeRouteName,
+            name: RouteName.EXT_INITIATIVE,
             hash: '#drafts'
           }"
           class="no-underline"
-          @keydown.space.prevent="router.push({ name: initiativeState.initiativeRouteName, hash: '#drafts' })"
+          @keydown.space.prevent="router.push({ name: RouteName.EXT_INITIATIVE, hash: '#drafts' })"
         >
           {{ t('views.e.initiativeView.drafts') }}
         </router-link>
@@ -254,11 +225,11 @@ onBeforeMount(async () => {
           |
           <router-link
             :to="{
-              name: initiativeState.initiativeRouteName,
+              name: RouteName.EXT_INITIATIVE,
               hash: '#enquiries'
             }"
             class="no-underline"
-            @keydown.space.prevent="router.push({ name: initiativeState.initiativeRouteName, hash: '#enquiries' })"
+            @keydown.space.prevent="router.push({ name: RouteName.EXT_INITIATIVE, hash: '#enquiries' })"
           >
             {{ t('views.e.initiativeView.generalEnquiries') }}
           </router-link>
@@ -317,7 +288,7 @@ onBeforeMount(async () => {
           v-if="hasPendingAuth(project.activityId)"
           class="no-underline"
           :to="{
-            name: initiativeState.projectRouteName,
+            name: RouteName.EXT_PROJECT,
             params: { projectId: project.projectId }
           }"
         >
@@ -329,7 +300,7 @@ onBeforeMount(async () => {
               v-if="!hasPendingAuth(project.activityId)"
               class="no-underline"
               :to="{
-                name: initiativeState.projectRouteName,
+                name: RouteName.EXT_PROJECT,
                 params: { projectId: project.projectId }
               }"
             >
@@ -419,7 +390,7 @@ onBeforeMount(async () => {
           />
         </div>
 
-        <Button @click="router.push({ name: initiativeState.enquiryIntakeRouteName })">
+        <Button @click="router.push({ name: RouteName.EXT_ENQUIRY_INTAKE })">
           {{ t('views.e.initiativeView.submitNewEnquiry') }}
           <font-awesome-icon
             class="ml-2"

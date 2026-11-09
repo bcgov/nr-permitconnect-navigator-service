@@ -87,7 +87,8 @@ function generateBreadcrumbLabel(routeRecord: RouteLocationMatched): string {
         return 'Missing Label';
     }
   }
-  return routeRecord.meta.breadcrumb as string;
+  const { breadcrumb } = routeRecord.meta;
+  return typeof breadcrumb === 'function' ? breadcrumb(route) : (breadcrumb as string);
 }
 
 function generateToObject(record: RouteLocationMatched) {
