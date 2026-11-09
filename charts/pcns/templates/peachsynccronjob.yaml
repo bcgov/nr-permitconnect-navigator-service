@@ -49,7 +49,7 @@ spec:
                 - name: NODE_ENV
                   value: production
                 - name: SERVER_LOGLEVEL
-                  value: "verbose"
+                  value: "debug"
                 - name: SERVER_DB_DATABASE
                 {{- if .Values.database.name }}
                   value: {{ .Values.database.name | quote }}

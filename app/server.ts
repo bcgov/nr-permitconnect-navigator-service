@@ -119,7 +119,7 @@ async function startup(): Promise<void> {
     if (!(await refreshCodeCaches())) throw new Error('Code cache refresh failed');
     state.ready = true;
   } catch (error) {
-    log.error('Error during startup checks:', error);
+    log.error({ err: error }, 'Error during startup checks');
     shutdown('SIGTERM');
   }
 }

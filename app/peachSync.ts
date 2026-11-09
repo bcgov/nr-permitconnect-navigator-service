@@ -17,12 +17,9 @@ export async function syncPeachToPcns() {
   try {
     emails = await syncPeachRecordsService();
 
-    log.info('PEACH sync completed', {
-      durationMs: Date.now() - started,
-      emailCount: emails.length
-    });
+    log.info({ durationMs: Date.now() - started, emailCount: emails.length }, 'PEACH sync completed');
   } catch (error) {
-    log.error('PEACH sync FAILED during data sync', error);
+    log.error({ err: error }, 'PEACH sync FAILED during data sync');
     process.exitCode = 1;
     return;
   }
@@ -32,7 +29,7 @@ export async function syncPeachToPcns() {
   try {
     await sendPeachNotificationsService(emails);
   } catch (error) {
-    log.warn('PEACH sync completed but sending notifications failed', error);
+    log.warn({ err: error }, 'PEACH sync completed but sending notifications failed');
   }
 }
 
@@ -49,7 +46,7 @@ async function main() {
 // Guards the auto-run so importing this module (e.g. from a test) doesn't trigger it
 if (import.meta.main) {
   void main().catch((error) => {
-    log.error('Fatal error in PEACH sync', error);
+    log.error({ err: error }, 'Fatal error in PEACH sync');
     process.exit(1);
   });
 }

@@ -13,7 +13,7 @@
       "poolMax": "10",
       "username": "app"
     },
-    "logLevel": "http",
+    "logLevel": "info",
     "port": "8080"
   }
 }

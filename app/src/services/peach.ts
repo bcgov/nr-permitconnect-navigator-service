@@ -71,7 +71,7 @@ export const sendPeachNotificationsService = async (emails: Email[]) => {
   const results = await Promise.allSettled(emails.map((emailData) => emailLimit(() => email(emailData))));
   results.forEach((result, i) => {
     if (result.status === 'rejected') {
-      log.warn(`PEACH sync failed to send notification "${emails[i].subject}"`, result.reason);
+      log.warn({ err: result.reason }, `PEACH sync failed to send notification "${emails[i].subject}"`);
     }
   });
 };

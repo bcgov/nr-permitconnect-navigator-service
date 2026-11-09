@@ -41,10 +41,7 @@ export async function emailProjectConfirmation(
   contact: Contact
 ) {
   if (!contact.email) {
-    log.warn('Contact has no email. Cannot send project confirmation email.', {
-      activityId,
-      projectId
-    });
+    log.warn({ activityId, projectId }, 'Contact has no email. Cannot send project confirmation email.');
     return;
   }
 

@@ -2,36 +2,25 @@ import config from 'config';
 
 import getLogger, { httpLogger } from '#src/utils/log';
 
-import type { Logger } from 'winston';
-
 describe('getLogger', () => {
-  const assertLogger = (log: Logger): void => {
-    expect(log).toBeTruthy();
-    expect(typeof log).toBe('object');
-    expect(typeof log.pipe).toBe('function');
-    expect(log.exitOnError).toBeFalsy();
-    expect(log.format).toBeTruthy();
-    expect(log.level).toBe(config.get('server.logLevel'));
-    expect(log.transports).toHaveLength(1);
-  };
-
-  it('should return a winston logger', () => {
+  it('should return the base logger at the configured level', () => {
     const result = getLogger();
-    assertLogger(result);
+
+    expect(result.level).toBe(config.get('server.logLevel'));
+    expect(result.bindings()).toEqual({});
   });
 
-  it('should return a child winston logger with metadata overrides', () => {
-    const result = getLogger('test');
-    assertLogger(result);
+  it('should return a child logger tagged with the module name', () => {
+    const result = getLogger('/path/to/test.ts');
+
+    expect(result.level).toBe(config.get('server.logLevel'));
+    expect(result.bindings()).toEqual({ module: 'test' });
   });
 });
 
 describe('httpLogger', () => {
-  it('should return a winston middleware function', () => {
-    const result = httpLogger;
-
-    expect(result).toBeTruthy();
-    expect(typeof result).toBe('function');
-    expect(result.length).toBe(3);
+  it('should return a middleware function', () => {
+    expect(typeof httpLogger).toBe('function');
+    expect(httpLogger.length).toBe(3);
   });
 });

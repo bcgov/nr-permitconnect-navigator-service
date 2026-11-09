@@ -32,8 +32,6 @@ types.setTypeParser(1114, (value) => new Date(value).toISOString());
 // timestamps with zone
 types.setTypeParser(1184, (value) => new Date(value).toISOString());
 
-const logWrapper = (level: string, msg: string) => log.log(level, msg);
-
 export const knexConfig: Knex.Config = {
   client: 'pg',
   connection: {
@@ -43,12 +41,12 @@ export const knexConfig: Knex.Config = {
     database: config.get('server.db.database'),
     port: config.get('server.db.port')
   },
-  debug: ['silly', 'debug'].includes(config.get('server.logLevel')),
+  debug: ['trace', 'debug'].includes(config.get('server.logLevel')),
   log: {
-    debug: (msg) => logWrapper('debug', msg),
-    deprecate: (msg) => logWrapper('warn', msg),
-    error: (msg) => logWrapper('error', msg),
-    warn: (msg) => logWrapper('warn', msg)
+    debug: (msg) => log.debug(msg),
+    deprecate: (msg) => log.warn(msg),
+    error: (msg) => log.error(msg),
+    warn: (msg) => log.warn(msg)
   },
   migrations: {
     extension: 'ts',
