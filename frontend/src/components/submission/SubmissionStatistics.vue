@@ -65,6 +65,8 @@ const frame = useTemplateRef<HTMLIFrameElement & { iFrameResizer?: { removeListe
 const getAssigneeOptionLabel = (e: User) => `${e.fullName} [${e.email}]`;
 const toast = useToast();
 
+const canReadReporting = () => useAuthZStore().can(Initiative.PCNS, Resource.REPORTING, Action.READ);
+
 const getPercentage = (input: number) =>
   statistics.value && statistics.value.total_submissions > 0
     ? Math.round((input / statistics.value.total_submissions) * 100)
@@ -155,7 +157,14 @@ async function onDownloadProjectPermitData() {
 const onFrameLoad = () => frame.value && iframeResize({ checkOrigin: false }, frame.value);
 
 onBeforeMount(async () => {
-  url.value = (await getDashboard({ initiative: useAppStore().getInitiative })).url ?? undefined;
+  if (!canReadReporting()) return;
+
+  try {
+    url.value = (await getDashboard({ initiative: useAppStore().getInitiative })).url ?? undefined;
+  } catch {
+    // The dashboard is supplementary, so hide it rather than surface an error
+    url.value = undefined;
+  }
 });
 
 onBeforeUnmount(() => frame.value?.iFrameResizer?.removeListeners());
@@ -192,7 +201,7 @@ watch(
     <div class="flex justify-end mb-4">
       <Button
         class="bg-[var(--p-greyscale-100)]! text-black! border! border-[#d9d9d9]! hover:bg-[var(--p-greyscale-200)]!"
-        :disabled="!useAuthZStore().can(Initiative.PCNS, Resource.REPORTING, Action.READ)"
+        :disabled="!canReadReporting()"
         @click="onDownloadProjectPermitData"
       >
         <font-awesome-icon

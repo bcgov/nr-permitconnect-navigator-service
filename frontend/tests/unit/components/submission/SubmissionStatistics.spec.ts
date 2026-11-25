@@ -207,6 +207,23 @@ describe('SubmissionStatistics.vue', () => {
       expect(getDashboard).toHaveBeenCalledOnce();
       expect(wrapper.find('iframe').exists()).toBe(false);
     });
+
+    it('hides the dashboard when the request fails', async () => {
+      vi.mocked(getDashboard).mockRejectedValueOnce(new Error('Request failed'));
+      const { wrapper } = mountSubmissionStatistics();
+      await flushPromises();
+
+      expect(getDashboard).toHaveBeenCalledOnce();
+      expect(wrapper.find('iframe').exists()).toBe(false);
+    });
+
+    it('does not request the dashboard when user lacks reporting read permission', async () => {
+      const { wrapper } = mountSubmissionStatistics({ piniaState: { authz: { permissions: [] } } });
+      await flushPromises();
+
+      expect(getDashboard).not.toHaveBeenCalled();
+      expect(wrapper.find('iframe').exists()).toBe(false);
+    });
   });
 
   describe('filters and navigator search', () => {

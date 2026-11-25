@@ -60,6 +60,7 @@ app.use(
         ],
         'frame-src': [
           "'self'",
+          new URL(config.get('frontend.oidc.authority')).origin,
           ...(config.has('server.metabase.siteUrl')
             ? [new URL(config.get<string>('server.metabase.siteUrl')).origin]
             : [])
