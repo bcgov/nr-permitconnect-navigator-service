@@ -3,6 +3,32 @@ entries:
   nr-permitconnect-navigator-service:
   - apiVersion: v2
     appVersion: 0.11.0
+    created: "2026-11-30T22:37:10.265256728Z"
+    description: PermitConnect Navigator Service
+    digest: 6ba67a8381f692035cd85635d331f5482689a30e29cf2b2487006d050a9442b2
+    home: https://bcgov.github.io/nr-permitconnect-navigator-service
+    keywords:
+    - nodejs
+    - typescript
+    - docker
+    - microservice
+    - access-control
+    - object-storage
+    - vue
+    kubeVersion: '>= 1.13.0'
+    maintainers:
+    - email: NRM.PermittingAndData@gov.bc.ca
+      name: NRM Permitting and Data Solutions
+      url: https://github.com/bcgov/nr-permitconnect-navigator-service
+    name: nr-permitconnect-navigator-service
+    sources:
+    - https://github.com/bcgov/nr-permitconnect-navigator-service
+    type: application
+    urls:
+    - https://github.com/bcgov/nr-permitconnect-navigator-service/releases/download/nr-permitconnect-navigator-service-0.1.8/nr-permitconnect-navigator-service-0.1.8.tgz
+    version: 0.1.8
+  - apiVersion: v2
+    appVersion: 0.11.0
     created: "2026-10-28T21:23:01.544409349Z"
     description: PermitConnect Navigator Service
     digest: 53cfe7ee39aee82dcd441aea067623d6317d1b9da89e2b14a012599684fd1e93
@@ -1349,4 +1375,4 @@ entries:
     urls:
     - https://github.com/bcgov/nr-permitconnect-navigator-service/releases/download/nr-permitconnect-navigator-service-0.0.1/nr-permitconnect-navigator-service-0.0.1.tgz
     version: 0.0.1
-generated: "2026-10-28T21:23:01.544624118Z"
+generated: "2026-11-30T22:37:10.265753875Z"
