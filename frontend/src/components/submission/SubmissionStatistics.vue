@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import iframeResize from 'iframe-resizer/js/iframeResizer';
 import { version as uuidVersion, validate as uuidValidate } from 'uuid';
-import { inject, onBeforeMount, onBeforeUnmount, ref, useTemplateRef, watch } from 'vue';
+import { computed, inject, onBeforeMount, onBeforeUnmount, ref, useTemplateRef, watch } from 'vue';
 
 import { Button, DatePicker, Select, useToast } from '@/lib/primevue';
 import { reportingService, userService } from '@/services';
@@ -65,15 +65,18 @@ const frame = useTemplateRef<HTMLIFrameElement & { iFrameResizer?: { removeListe
 const getAssigneeOptionLabel = (e: User) => `${e.fullName} [${e.email}]`;
 const toast = useToast();
 
-const canReadReporting = () => useAuthZStore().can(Initiative.PCNS, Resource.REPORTING, Action.READ);
+const canReadReporting = computed(() => useAuthZStore().can(Initiative.PCNS, Resource.REPORTING, Action.READ));
 
-const getPercentage = (input: number) =>
-  statistics.value && statistics.value.total_submissions > 0
-    ? Math.round((input / statistics.value.total_submissions) * 100)
-    : 0;
+const rows = computed(() => {
+  const stats = statistics.value as Partial<Schema<'HousingProjectStatistics'>> | undefined;
+  if (!stats) return [];
 
-const getStatistic = (key: StatisticKey) =>
-  (statistics.value as Partial<Schema<'HousingProjectStatistics'>> | undefined)?.[key] ?? 0;
+  const total = stats.total_submissions ?? 0;
+  return ROWS.filter((row) => row.key in stats).map((row) => {
+    const count = stats[row.key] ?? 0;
+    return { ...row, count, percentage: total > 0 ? Math.round((count / total) * 100) : 0 };
+  });
+});
 
 const assigneeIsEmpty = (value: unknown) =>
   value === null || value === undefined || (typeof value === 'string' && value.trim().length === 0);
@@ -157,7 +160,7 @@ async function onDownloadProjectPermitData() {
 const onFrameLoad = () => frame.value && iframeResize({ checkOrigin: false }, frame.value);
 
 onBeforeMount(async () => {
-  if (!canReadReporting()) return;
+  if (!canReadReporting.value) return;
 
   try {
     url.value = (await getDashboard({ initiative: useAppStore().getInitiative })).url ?? undefined;
@@ -201,7 +204,7 @@ watch(
     <div class="flex justify-end mb-4">
       <Button
         class="bg-[var(--p-greyscale-100)]! text-black! border! border-[#d9d9d9]! hover:bg-[var(--p-greyscale-200)]!"
-        :disabled="!canReadReporting()"
+        :disabled="!canReadReporting"
         @click="onDownloadProjectPermitData"
       >
         <font-awesome-icon
@@ -220,57 +223,53 @@ watch(
         </tr>
       </thead>
       <tbody>
-        <template
-          v-for="row in ROWS"
+        <tr
+          v-for="row in rows"
           :key="row.key"
+          class="even:bg-[#f2f2f2]"
         >
-          <tr
-            v-if="row.key in statistics"
-            class="even:bg-[#f2f2f2]"
-          >
-            <td class="py-2 pl-2">
-              {{ row.label }}
-              <span
-                v-if="row.value"
-                class="font-bold"
-              >
-                {{ row.value }}
-              </span>
-              <template v-if="row.filter === 'range'">
-                <DatePicker
-                  v-model="statisticFilters.dateFrom"
-                  show-icon
-                  icon-display="input"
-                />
-                to
-                <DatePicker
-                  v-model="statisticFilters.dateTo"
-                  show-icon
-                  icon-display="input"
-                />
-              </template>
+          <td class="py-2 pl-2">
+            {{ row.label }}
+            <span
+              v-if="row.value"
+              class="font-bold"
+            >
+              {{ row.value }}
+            </span>
+            <template v-if="row.filter === 'range'">
               <DatePicker
-                v-else-if="row.filter === 'month'"
-                v-model="statisticFilters.monthYear"
-                view="month"
+                v-model="statisticFilters.dateFrom"
                 show-icon
                 icon-display="input"
               />
-              <Select
-                v-else-if="row.filter === 'assignee'"
-                v-model="statisticFilters.userId"
-                class="w-7/12"
-                editable
-                :options="assigneeOptions"
-                :option-label="getAssigneeOptionLabel"
-                option-value="userId"
-                @input="(e: InputEvent) => onAssigneeInput(e)"
+              to
+              <DatePicker
+                v-model="statisticFilters.dateTo"
+                show-icon
+                icon-display="input"
               />
-            </td>
-            <td class="py-2 text-right">{{ getStatistic(row.key) }}</td>
-            <td class="py-2 pr-2 text-right">{{ getPercentage(getStatistic(row.key)) }}%</td>
-          </tr>
-        </template>
+            </template>
+            <DatePicker
+              v-else-if="row.filter === 'month'"
+              v-model="statisticFilters.monthYear"
+              view="month"
+              show-icon
+              icon-display="input"
+            />
+            <Select
+              v-else-if="row.filter === 'assignee'"
+              v-model="statisticFilters.userId"
+              class="w-7/12"
+              editable
+              :options="assigneeOptions"
+              :option-label="getAssigneeOptionLabel"
+              option-value="userId"
+              @input="(e: InputEvent) => onAssigneeInput(e)"
+            />
+          </td>
+          <td class="py-2 text-right">{{ row.count }}</td>
+          <td class="py-2 pr-2 text-right">{{ row.percentage }}%</td>
+        </tr>
       </tbody>
     </table>
   </div>
