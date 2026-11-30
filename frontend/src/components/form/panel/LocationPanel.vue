@@ -54,7 +54,7 @@ function onAddressSearchInput(e: InputEvent) {
   searchAddress(input);
 }
 
-async function onAddressSelect(e: SelectChangeEvent) {
+function onAddressSelect(e: SelectChangeEvent) {
   if (e.originalEvent instanceof InputEvent) return;
   cancelAddressSearch();
   if (e.value as GeocoderFeature) {

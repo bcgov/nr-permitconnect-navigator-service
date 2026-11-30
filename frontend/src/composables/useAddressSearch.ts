@@ -1,5 +1,6 @@
 import { onScopeDispose, ref } from 'vue';
 
+import { useToast } from '@/lib/primevue';
 import { externalApiService } from '@/services';
 import { MIN_SEARCH_INPUT_LENGTH } from '@/utils/constants/application';
 import { generalErrorHandler } from '@/utils/utils';
@@ -10,13 +11,11 @@ import type { GeocoderFeature } from '@/types';
 const SEARCH_DEBOUNCE_MS = 500;
 
 /**
- * Returns a debounced, cancellable BC Geocoder address search.
- *
- * Every search attempt is numbered; a search's response or error is only applied if no newer
- * attempt (another search, or a cancellation) has started since. This keeps a slow response for
- * an earlier, shorter input from ever overwriting the suggestions for what the user typed next.
+ * Returns a debounced, cancellable BC Geocoder address search that ignores out-of-date results.
  */
 export function useAddressSearch() {
+  // Resolved at setup since searches finish outside it, where PrimeVue's inject fails
+  const toast = useToast();
   const suggestions: Ref<GeocoderFeature[]> = ref([]);
 
   let searchId = 0;
@@ -36,12 +35,11 @@ export function useAddressSearch() {
     } catch (e) {
       if (id !== searchId) return;
       suggestions.value = [];
-      generalErrorHandler(e);
+      generalErrorHandler(e, undefined, undefined, toast);
     }
   };
 
-  // Cancels any pending search and clears suggestions when the trimmed input is too short to
-  // search with. Returns whether the input was too short, so callers can bail out early.
+  // Cancels too, or a pending search would refill the suggestions just cleared
   const rejectShortInput = (trimmed: string) => {
     if (trimmed.length >= MIN_SEARCH_INPUT_LENGTH) return false;
 

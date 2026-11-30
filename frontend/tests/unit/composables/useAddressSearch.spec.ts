@@ -4,9 +4,17 @@ import { useAddressSearch } from '@/composables/useAddressSearch';
 import { externalApiService } from '@/services';
 import * as utils from '@/utils/utils';
 
+import type { EffectScope } from 'vue';
 import type { GeocoderFeature, SearchGeocoderAddressResponse } from '@/types';
 
 // Mocks
+
+const mockToast = { error: vi.fn(), info: vi.fn(), success: vi.fn(), warn: vi.fn() };
+
+vi.mock('@/lib/primevue', async (importOriginal) => ({
+  ...(await importOriginal<object>()),
+  useToast: () => mockToast
+}));
 
 const searchGeocoderAddressSpy = vi.spyOn(externalApiService, 'searchGeocoderAddress');
 const generalErrorHandlerSpy = vi.spyOn(utils, 'generalErrorHandler').mockImplementation(() => {});
@@ -25,12 +33,22 @@ function searchResponse(features: GeocoderFeature[]): SearchGeocoderAddressRespo
   return { features } as SearchGeocoderAddressResponse;
 }
 
+// Run inside a scope like a component would, so onScopeDispose has an owner
+const scopes: EffectScope[] = [];
+
+function createAddressSearch() {
+  const scope = effectScope();
+  scopes.push(scope);
+  return scope.run(() => useAddressSearch())!;
+}
+
 beforeEach(() => {
   vi.useFakeTimers();
   vi.clearAllMocks();
 });
 
 afterEach(() => {
+  scopes.splice(0).forEach((scope) => scope.stop());
   vi.useRealTimers();
 });
 
@@ -39,7 +57,7 @@ afterEach(() => {
 describe('useAddressSearch', () => {
   describe('debounce', () => {
     it('does not search before 500ms have elapsed', () => {
-      const { search } = useAddressSearch();
+      const { search } = createAddressSearch();
       search('123 Main');
 
       expect(searchGeocoderAddressSpy).not.toHaveBeenCalled();
@@ -48,7 +66,7 @@ describe('useAddressSearch', () => {
     it('searches with the trimmed input 500ms after the call', async () => {
       searchGeocoderAddressSpy.mockResolvedValue(searchResponse([]));
 
-      const { search } = useAddressSearch();
+      const { search } = createAddressSearch();
       search('  123 Main  ');
       await vi.advanceTimersByTimeAsync(500);
 
@@ -58,7 +76,7 @@ describe('useAddressSearch', () => {
     it('collapses rapid successive calls into a single request using the latest input', async () => {
       searchGeocoderAddressSpy.mockResolvedValue(searchResponse([]));
 
-      const { search } = useAddressSearch();
+      const { search } = createAddressSearch();
       search('12');
       await vi.advanceTimersByTimeAsync(250);
       search('123');
@@ -72,7 +90,7 @@ describe('useAddressSearch', () => {
     it('populates suggestions once the debounced request resolves', async () => {
       searchGeocoderAddressSpy.mockResolvedValue(searchResponse([geocoderFeature()]));
 
-      const { search, suggestions } = useAddressSearch();
+      const { search, suggestions } = createAddressSearch();
       search('123 Main');
       await vi.advanceTimersByTimeAsync(500);
 
@@ -82,7 +100,7 @@ describe('useAddressSearch', () => {
 
   describe('minimum length', () => {
     it('does not search when the trimmed input is shorter than MIN_SEARCH_INPUT_LENGTH', async () => {
-      const { search } = useAddressSearch();
+      const { search } = createAddressSearch();
       search('a');
       await vi.advanceTimersByTimeAsync(500);
 
@@ -90,7 +108,7 @@ describe('useAddressSearch', () => {
     });
 
     it('treats whitespace-only input as too short', async () => {
-      const { search } = useAddressSearch();
+      const { search } = createAddressSearch();
       search('   ');
       await vi.advanceTimersByTimeAsync(500);
 
@@ -98,7 +116,7 @@ describe('useAddressSearch', () => {
     });
 
     it('clears existing suggestions as soon as the input becomes too short', () => {
-      const { search, suggestions } = useAddressSearch();
+      const { search, suggestions } = createAddressSearch();
       suggestions.value = [geocoderFeature()];
       search('a');
 
@@ -106,7 +124,7 @@ describe('useAddressSearch', () => {
     });
 
     it('cancels a pending debounced search when the input becomes too short before it fires', async () => {
-      const { search } = useAddressSearch();
+      const { search } = createAddressSearch();
       search('123 Main');
       search('a');
       await vi.advanceTimersByTimeAsync(500);
@@ -124,7 +142,7 @@ describe('useAddressSearch', () => {
         .mockImplementationOnce(() => new Promise((resolve) => (resolveStale = resolve)))
         .mockImplementationOnce(() => new Promise((resolve) => (resolveLatest = resolve)));
 
-      const { search, suggestions } = useAddressSearch();
+      const { search, suggestions } = createAddressSearch();
       search('123 M');
       await vi.advanceTimersByTimeAsync(500);
       search('123 Main St');
@@ -148,7 +166,7 @@ describe('useAddressSearch', () => {
         .mockImplementationOnce(() => new Promise((_resolve, reject) => (rejectStale = reject)))
         .mockResolvedValueOnce(searchResponse([geocoderFeature()]));
 
-      const { search, suggestions } = useAddressSearch();
+      const { search, suggestions } = createAddressSearch();
       search('123 M');
       await vi.advanceTimersByTimeAsync(500);
       search('123 Main St');
@@ -166,19 +184,24 @@ describe('useAddressSearch', () => {
     it('shows one error toast and clears suggestions when the search fails', async () => {
       searchGeocoderAddressSpy.mockRejectedValue(new Error('geocoder down'));
 
-      const { search, suggestions } = useAddressSearch();
+      const { search, suggestions } = createAddressSearch();
       suggestions.value = [geocoderFeature()];
       search('123 Main');
       await vi.advanceTimersByTimeAsync(500);
 
-      expect(generalErrorHandlerSpy).toHaveBeenCalledExactlyOnceWith(expect.any(Error));
+      expect(generalErrorHandlerSpy).toHaveBeenCalledExactlyOnceWith(
+        expect.any(Error),
+        undefined,
+        undefined,
+        mockToast
+      );
       expect(suggestions.value).toEqual([]);
     });
   });
 
   describe('cancelling', () => {
     it('prevents a pending debounced search from firing', async () => {
-      const { search, cancel } = useAddressSearch();
+      const { search, cancel } = createAddressSearch();
       search('123 Main');
       cancel();
       await vi.advanceTimersByTimeAsync(500);
@@ -190,7 +213,7 @@ describe('useAddressSearch', () => {
       let resolveSearch!: (value: SearchGeocoderAddressResponse) => void;
       searchGeocoderAddressSpy.mockImplementationOnce(() => new Promise((resolve) => (resolveSearch = resolve)));
 
-      const { search, cancel, suggestions } = useAddressSearch();
+      const { search, cancel, suggestions } = createAddressSearch();
       search('123 Main');
       await vi.advanceTimersByTimeAsync(500);
       cancel();
@@ -217,7 +240,7 @@ describe('useAddressSearch', () => {
     it('searches without waiting for the debounce', async () => {
       searchGeocoderAddressSpy.mockResolvedValue(searchResponse([geocoderFeature()]));
 
-      const { searchImmediate, suggestions } = useAddressSearch();
+      const { searchImmediate, suggestions } = createAddressSearch();
       await searchImmediate('123 Main');
 
       expect(searchGeocoderAddressSpy).toHaveBeenCalledExactlyOnceWith({ addressSearch: '123 Main' });
@@ -225,7 +248,7 @@ describe('useAddressSearch', () => {
     });
 
     it('does not search when the trimmed input is too short', async () => {
-      const { searchImmediate } = useAddressSearch();
+      const { searchImmediate } = createAddressSearch();
       await searchImmediate(' a ');
 
       expect(searchGeocoderAddressSpy).not.toHaveBeenCalled();

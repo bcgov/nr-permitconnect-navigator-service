@@ -94,7 +94,7 @@ function onAddressSearchInput(e: InputEvent) {
   searchAddress(e.target.value);
 }
 
-async function onAddressSelect(e: SelectChangeEvent) {
+function onAddressSelect(e: SelectChangeEvent) {
   if (e.originalEvent instanceof InputEvent) return;
   cancelAddressSearch();
 
@@ -152,8 +152,9 @@ onBeforeMount(async () => {
   // Force the search bar to load & display the last set text when loading a draft
   const fullAddress = values.value.location?.addressSearch?.properties?.fullAddress;
   if (fullAddress) {
-    await searchAddressImmediate(fullAddress);
+    // Set before searching so a late response can't overwrite what the user types meanwhile
     setAddressSearch(fullAddress);
+    await searchAddressImmediate(fullAddress);
   }
 });
 

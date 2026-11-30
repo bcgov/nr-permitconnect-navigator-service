@@ -218,6 +218,25 @@ describe('LocationCard', () => {
       expect(form.values.location?.addressSearch).toBe('123 Main St, Victoria');
     });
 
+    it('keeps text typed while the draft address search is still in flight', async () => {
+      let resolveDraftSearch!: (value: SearchGeocoderAddressResponse) => void;
+      searchGeocoderAddressSpy.mockImplementationOnce(() => new Promise((resolve) => (resolveDraftSearch = resolve)));
+
+      const { wrapper, form } = mountLocationCard({
+        initialValues: {
+          location: { projectLocation: ProjectLocation.STREET_ADDRESS, addressSearch: geocoderFeature() }
+        }
+      });
+      form.setFieldValue('location.addressSearch', '456 Oak');
+      await wrapper.findComponent(EditableSelect).vm.$emit('onInput', { target: { value: '456 Oak' } });
+
+      resolveDraftSearch({ features: [geocoderFeature()] } as SearchGeocoderAddressResponse);
+      await vi.advanceTimersByTimeAsync(0);
+
+      expect(form.values.location?.addressSearch).toBe('456 Oak');
+      expect(wrapper.findComponent(EditableSelect).props('options')).toEqual([]);
+    });
+
     it('cancels any pending search once a suggestion is selected', async () => {
       searchGeocoderAddressSpy.mockResolvedValue({ features: [geocoderFeature()] } as SearchGeocoderAddressResponse);
 
