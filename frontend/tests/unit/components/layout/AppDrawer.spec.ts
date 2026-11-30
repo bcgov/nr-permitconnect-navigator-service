@@ -4,16 +4,17 @@ import { flushPromises, mount } from '@vue/test-utils';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import AppDrawer from '@/components/layout/AppDrawer.vue';
-import { useAppStore } from '@/store';
+import { useAppStore, useConfigStore } from '@/store';
 import { NavigationPermission } from '@/store/authzStore';
 import { Initiative, StorageKey } from '@/utils/enums/application';
 
-import type { CallbackFn } from '@/types';
+import type { CallbackFn, Config } from '@/types';
 
 interface DrawerItem {
   icon?: string;
   label: string;
   route?: string;
+  href?: string;
   func?: CallbackFn;
   public?: boolean;
   access?: NavigationPermission | NavigationPermission[];
@@ -179,4 +180,30 @@ describe('AppDrawer.vue', () => {
     expect(mailToItem).toBeDefined();
     expect(mailToItem?.mailTo).toContain('mailto:');
   });
+
+  it('places the dashboard link above help in housing when enabled', async () => {
+    const wrapper = mount(AppDrawer, createMountOptions());
+    useConfigStore().$patch({ config: { features: { metabaseDashboard: true } } as unknown as Config });
+    useAppStore().setInitiative(Initiative.HOUSING);
+
+    await flushPromises();
+
+    const items: DrawerItem[] = (wrapper.vm as any).items; // eslint-disable-line @typescript-eslint/no-explicit-any
+    const dashboardIndex = items.findIndex((item) => item.label === 'Dashboard');
+    expect(dashboardIndex).toBe(items.findIndex((item) => item.label === 'Help') - 1);
+    expect(items[dashboardIndex]?.href).toContain('pcns-metabase');
+  });
+
+  it.each([Initiative.HOUSING, Initiative.GENERAL])(
+    'omits the dashboard link in %s when not enabled',
+    async (initiative) => {
+      const wrapper = mount(AppDrawer, createMountOptions());
+      useAppStore().setInitiative(initiative);
+
+      await flushPromises();
+
+      const items = (wrapper.vm as any).items; // eslint-disable-line @typescript-eslint/no-explicit-any
+      expect(items.some((item: DrawerItem) => item.label === 'Dashboard')).toBe(false);
+    }
+  );
 });
