@@ -7,6 +7,7 @@ import { isTruthy } from '@/utils/utils';
 export const useFeatureStore = defineStore('feature', () => {
   // Getters
   const getters = {
+    isMetabaseDashboardEnabled: computed(() => isTruthy(useConfigStore().getConfig?.features.metabaseDashboard)),
     isPeachEnabled: computed(() => isTruthy(useConfigStore().getConfig?.features.peach))
   };
 

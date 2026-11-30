@@ -12,7 +12,7 @@ import housingBold from '@/assets/images/housing_bold.svg';
 import submissions from '@/assets/images/submissions.svg';
 import userManagement from '@/assets/images/user_management.svg';
 import { Button, Drawer } from '@/lib/primevue';
-import { useAppStore, useAuthZStore } from '@/store';
+import { useAppStore, useAuthZStore, useFeatureStore } from '@/store';
 import { NavigationPermission } from '@/store/authzStore';
 import { PCNS_CONTACT } from '@/utils/constants/application';
 import { HOUSING_ASSISTANCE } from '@/utils/constants/housing';
@@ -26,6 +26,7 @@ interface DrawerItem {
   icon?: string;
   label: string;
   route?: string;
+  href?: string;
   func?: CallbackFn;
   public?: boolean;
   access?: NavigationPermission | NavigationPermission[];
@@ -54,6 +55,7 @@ const vStyleclass = StyleClass;
 // Store
 const appStore = useAppStore();
 const authzStore = useAuthZStore();
+const featureStore = useFeatureStore();
 
 // State
 const visible: Ref<boolean> = ref(false);
@@ -196,6 +198,17 @@ watchEffect(() => {
       getContactsItem(RouteName.INT_HOUSING_CONTACT),
       getUserManagementItem(RouteName.INT_HOUSING_USER_MANAGEMENT),
       DEVELOPER_ITEM,
+      // TODO: temporary, prod-only via features-prod.json
+      ...(featureStore.isMetabaseDashboardEnabled
+        ? [
+            {
+              icon: submissions,
+              label: 'Dashboard',
+              href: 'https://pcns-metabase.apps.silver.devops.gov.bc.ca/dashboard/5-main-dashboard',
+              access: NavigationPermission.INT_HOUSING
+            }
+          ]
+        : []),
       getHelpItem(NavigationPermission.EXT_HOUSING, RouteName.EXT_HOUSING_GUIDE)
     ];
   } else {
@@ -240,7 +253,26 @@ watchEffect(() => {
               :key="item.label"
               class="overflow-hidden"
             >
+              <Button
+                v-if="item.href"
+                as="a"
+                :href="item.href"
+                target="_blank"
+                rel="noopener noreferrer"
+                text
+                class="no-underline inline-flex items-center mt-2 cursor-pointer hover-color wide-button"
+                @click="closeCallback"
+              >
+                <img
+                  class="w-7 h-8"
+                  :src="item.icon"
+                  alt=""
+                  aria-hidden="true"
+                />
+                <span class="font-medium">{{ item.label }}</span>
+              </Button>
               <router-link
+                v-else
                 v-slot="{ navigate }"
                 :to="{ name: item.route ?? RouteName.HOME }"
                 custom
