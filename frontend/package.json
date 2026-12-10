@@ -36,9 +36,9 @@
     "@geoman-io/leaflet-geoman-free": "2.20.8",
     "@primevue/themes": "4.5.4",
     "@types/geojson": "7946.0.16",
-    "@types/leaflet": "1.9.22",
+    "@types/leaflet": "1.9.23",
     "async-mutex": "0.5.0",
-    "axios": "1.21.1",
+    "axios": "1.22.0",
     "date-fns": "4.4.0",
     "filesize": "11.0.35",
     "geojson": "0.5.0",
@@ -55,9 +55,9 @@
     "tailwindcss-primeui": "0.6.1",
     "uuid": "11.1.1",
     "vee-validate": "4.15.1",
-    "vue": "3.5.46",
-    "vue-i18n": "11.4.23",
-    "vue-router": "5.5.1",
+    "vue": "3.5.47",
+    "vue-i18n": "11.4.26",
+    "vue-router": "5.6.1",
     "zod": "4.6.7"
   },
   "devDependencies": {
@@ -66,7 +66,7 @@
     "@tailwindcss/vite": "4.3.5",
     "@testing-library/vue": "8.1.0",
     "@tsconfig/node26": "26.0.2",
-    "@types/node": "26.6.6",
+    "@types/node": "26.6.11",
     "@vitejs/plugin-vue": "6.0.11",
     "@vitejs/plugin-vue-jsx": "5.1.6",
     "@vitest/coverage-v8": "4.1.12",
@@ -77,10 +77,10 @@
     "eslint-config-prettier": "10.1.9",
     "eslint-plugin-prettier": "5.5.7",
     "eslint-plugin-vue": "10.12.1",
-    "globals": "17.14.0",
+    "globals": "17.15.0",
     "happy-dom": "21.0.4",
     "jiti": "2.7.0",
-    "prettier": "3.10.1",
+    "prettier": "3.10.2",
     "rimraf": "6.1.4",
     "sass": "1.108.2",
     "tailwindcss": "4.3.5",
@@ -91,6 +91,6 @@
     "vite-plugin-vue-devtools": "8.2.1",
     "vitest": "4.1.12",
     "vue-eslint-parser": "10.4.2",
-    "vue-tsc": "3.3.14"
+    "vue-tsc": "3.4.1"
   }
 }
