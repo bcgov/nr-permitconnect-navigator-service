@@ -6,6 +6,7 @@ import {
   searchPermitsService,
   upsertPermitService
 } from '#src/services/permit';
+import { listSourceSystemKindsService } from '#src/services/sourceSystemKind';
 import { Initiative } from '#src/utils/enums/application';
 import { Problem } from '#src/utils/index';
 
@@ -69,6 +70,7 @@ export const upsertPermitController = async (
   res: Response<Permit>
 ) => {
   const { permitTracking, permitType, permitNote, ...permit } = req.body;
-  const response = await upsertPermitService(permit, permitNote, permitTracking, permitType);
+  const sourceSystemKinds = await listSourceSystemKindsService();
+  const response = await upsertPermitService(permit, permitNote, permitTracking, permitType, sourceSystemKinds);
   res.status(200).json(response);
 };

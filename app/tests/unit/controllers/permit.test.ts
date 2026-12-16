@@ -8,6 +8,7 @@ import {
   upsertPermitController
 } from '#src/controllers/permit';
 import * as permitService from '#src/services/permit';
+import * as sourceSystemKindService from '#src/services/sourceSystemKind';
 import { Initiative } from '#src/utils/enums/application';
 import { Problem } from '#src/utils/index';
 
@@ -170,8 +171,10 @@ describe('searchPermitsController', () => {
 
 describe('upsertPermitController', () => {
   const upsertSpy = vi.spyOn(permitService, 'upsertPermitService');
+  const listSourceSystemKindsSpy = vi.spyOn(sourceSystemKindService, 'listSourceSystemKindsService');
 
   it('calls the service with permit data then responds 200', async () => {
+    const sourceSystemKinds = [TEST_PERMIT_1.permitTracking![0].sourceSystemKind!];
     const req = {
       body: {
         ...TEST_PERMIT_1,
@@ -181,16 +184,20 @@ describe('upsertPermitController', () => {
       }
     } as unknown as Request<never, never, UpsertPermitBodyRequest>;
 
+    listSourceSystemKindsSpy.mockResolvedValueOnce(sourceSystemKinds);
     upsertSpy.mockResolvedValue(TEST_PERMIT_1);
 
     await upsertPermitController(req, res as unknown as Response);
 
+    expect(listSourceSystemKindsSpy).toHaveBeenCalledTimes(1);
+    expect(listSourceSystemKindsSpy).toHaveBeenCalledWith();
     expect(upsertSpy).toHaveBeenCalledTimes(1);
     expect(upsertSpy).toHaveBeenCalledWith(
       expect.objectContaining({ permitId: TEST_PERMIT_1.permitId }),
       undefined,
       [],
-      undefined
+      undefined,
+      sourceSystemKinds
     );
     expect(res.status).toHaveBeenCalledWith(200);
     expect(res.json).toHaveBeenCalledWith(TEST_PERMIT_1);

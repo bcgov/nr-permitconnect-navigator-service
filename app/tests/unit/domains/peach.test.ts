@@ -13,12 +13,15 @@ import {
   applyPeachUpdates,
   fetchPeachRecords,
   findPriorityPermitTracking,
-  getPeachTrackingRecords
+  getPeachTrackingRecords,
+  isPeachIntegratedAuthSourceSystem,
+  validatePeachPermitTracking
 } from '#src/domains/peach';
 import * as permitDomain from '#src/domains/permit';
 import * as peachExternal from '#src/external/peach';
 import * as peachParser from '#src/parsers/peach';
 import { PeachIntegratedSystem } from '#src/utils/enums/permit';
+import Problem from '#src/utils/problem';
 
 import type { Permit } from '#types';
 
@@ -214,6 +217,98 @@ describe('peach domain', () => {
       const result = findPriorityPermitTracking([vfcbc1, vfcbc2] as never);
 
       expect(result).toEqual(vfcbc2);
+    });
+  });
+
+  describe('isPeachIntegratedAuthSourceSystem', () => {
+    const sourceSystemKind = TEST_PERMIT_1.permitTracking![0].sourceSystemKind!;
+
+    it.each([
+      ['source system', sourceSystemKind.sourceSystem],
+      ['source system kind ID', sourceSystemKind.sourceSystemKindId]
+    ])('matches an integrated %s', (_description, sourceSystem) => {
+      expect(isPeachIntegratedAuthSourceSystem(sourceSystem, [sourceSystemKind])).toBe(true);
+    });
+
+    it.each([
+      ['source system', sourceSystemKind.sourceSystem],
+      ['source system kind ID', sourceSystemKind.sourceSystemKindId]
+    ])('does not match a non-integrated %s', (_description, sourceSystem) => {
+      expect(isPeachIntegratedAuthSourceSystem(sourceSystem, [{ ...sourceSystemKind, integrated: false }])).toBe(false);
+    });
+
+    it.each(['unknown-system', -1])('does not match an unknown source system or ID: %s', (sourceSystem) => {
+      expect(isPeachIntegratedAuthSourceSystem(sourceSystem, [sourceSystemKind])).toBe(false);
+    });
+
+    it('does not match an empty source system list', () => {
+      expect(isPeachIntegratedAuthSourceSystem(sourceSystemKind.sourceSystem, [])).toBe(false);
+    });
+  });
+
+  describe('validatePeachPermitTracking', () => {
+    const sourceSystemKind = {
+      ...TEST_PERMIT_1.permitTracking![0].sourceSystemKind!,
+      sourceSystem: PeachIntegratedSystem.VFCBC
+    };
+    const permitTracking = {
+      ...TEST_PERMIT_1.permitTracking![0],
+      trackingId: 'REC-123',
+      sourceSystemKind
+    };
+
+    it('returns true when the tracking record has a valid PEACH summary', async () => {
+      vi.spyOn(peachExternal, 'getPiesRecord').mockResolvedValueOnce(TEST_PEACH_RECORD_1 as never);
+      vi.spyOn(peachParser, 'summarizePiesRecord').mockReturnValueOnce(TEST_PEACH_SUMMARY as never);
+
+      const result = await validatePeachPermitTracking(permitTracking);
+
+      expect(peachExternal.getPiesRecord).toHaveBeenCalledTimes(1);
+      expect(peachExternal.getPiesRecord).toHaveBeenCalledWith('REC-123', PeachIntegratedSystem.VFCBC);
+      expect(peachParser.summarizePiesRecord).toHaveBeenCalledTimes(1);
+      expect(peachParser.summarizePiesRecord).toHaveBeenCalledWith(TEST_PEACH_RECORD_1);
+      expect(result).toBe(true);
+    });
+
+    it('returns false for a PEACH 404 that identifies the missing record', async () => {
+      vi.spyOn(peachExternal, 'getPiesRecord').mockRejectedValueOnce(
+        new Problem(404, undefined, {
+          extra: { peachError: { asset_id: 'REC-123', system_id: PeachIntegratedSystem.VFCBC } }
+        })
+      );
+
+      const result = await validatePeachPermitTracking(permitTracking);
+
+      expect(peachExternal.getPiesRecord).toHaveBeenCalledTimes(1);
+      expect(peachExternal.getPiesRecord).toHaveBeenCalledWith('REC-123', PeachIntegratedSystem.VFCBC);
+      expect(peachParser.summarizePiesRecord).not.toHaveBeenCalled();
+      expect(result).toBe(false);
+    });
+
+    it('throws when the record has an invalid summary', async () => {
+      vi.spyOn(peachExternal, 'getPiesRecord').mockResolvedValueOnce(TEST_PEACH_RECORD_1 as never);
+      vi.spyOn(peachParser, 'summarizePiesRecord').mockReturnValueOnce(undefined as never);
+
+      await expect(validatePeachPermitTracking(permitTracking)).rejects.toThrow(
+        new Problem(400, { detail: 'Invalid Peach record summary' })
+      );
+
+      expect(peachExternal.getPiesRecord).toHaveBeenCalledTimes(1);
+      expect(peachExternal.getPiesRecord).toHaveBeenCalledWith('REC-123', PeachIntegratedSystem.VFCBC);
+      expect(peachParser.summarizePiesRecord).toHaveBeenCalledTimes(1);
+      expect(peachParser.summarizePiesRecord).toHaveBeenCalledWith(TEST_PEACH_RECORD_1);
+    });
+
+    it.each([
+      ['an incomplete PEACH 404', new Problem(404, undefined, { extra: { peachError: { asset_id: 'REC-123' } } })],
+      ['a non-404 PEACH error', new Problem(500)]
+    ])('rethrows %s', async (_description, error) => {
+      vi.spyOn(peachExternal, 'getPiesRecord').mockRejectedValueOnce(error);
+
+      await expect(validatePeachPermitTracking(permitTracking)).rejects.toBe(error);
+
+      expect(peachExternal.getPiesRecord).toHaveBeenCalledTimes(1);
+      expect(peachExternal.getPiesRecord).toHaveBeenCalledWith('REC-123', PeachIntegratedSystem.VFCBC);
     });
   });
 
