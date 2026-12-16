@@ -964,7 +964,8 @@ export const TEST_PEACH_SUMMARY: PeachSummaryResponse = {
   consultationStartDate: null,
   consultationEndDate: null,
   consultationStartTime: null,
-  consultationEndTime: null
+  consultationEndTime: null,
+  onHoldCode: null
 };
 
 export const TEST_PERMIT_1: Permit = {

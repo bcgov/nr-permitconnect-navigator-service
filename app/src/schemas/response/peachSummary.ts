@@ -9,7 +9,7 @@ export const peachSummarySchema = z
   .object({
     stage: z.enum(Object.values(PermitStage) as [string, ...string[]]),
     state: z.enum(Object.values(PermitState) as [string, ...string[]]),
-    onHoldCode: z.enum(Object.values(PiesOnHold) as [string, ...string[]]).optional(),
+    onHoldCode: z.enum(Object.values(PiesOnHold) as [string, ...string[]]).nullable(),
     submittedDate: z.string().nullable(),
     submittedTime: z.string().nullable(),
     decisionDate: z.string().nullable(),
