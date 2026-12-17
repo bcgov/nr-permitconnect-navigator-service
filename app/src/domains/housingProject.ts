@@ -118,7 +118,8 @@ export const generateHousingProjectData = async (
   if (!submittedBy) throw new Error('Failed to determine submittedBy');
 
   const basic = {
-    consentToFeedback: data.basic.consentToFeedback,
+    // The intake no longer asks; navigators record consent on the project if they reach out
+    consentToFeedback: false,
     projectApplicantType: data.basic.projectApplicantType,
     companyIdRegistered: data.basic.registeredId ?? null,
     companyNameRegistered: data.basic.registeredName ?? null,

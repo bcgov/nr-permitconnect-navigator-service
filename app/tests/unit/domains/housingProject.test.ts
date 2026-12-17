@@ -290,6 +290,17 @@ describe('housingProject domain', () => {
       expect(result.housingProject.activityId).toBe('ACTI1234');
     });
 
+    it('should not record consent to feedback', async () => {
+      const intake = {
+        ...TEST_HOUSING_PROJECT_INTAKE,
+        activityId: 'ACTI1234'
+      };
+
+      const result = await generateHousingProjectData(mockRepos, intake, TEST_CURRENT_CONTEXT);
+
+      expect(result.housingProject.consentToFeedback).toBe(false);
+    });
+
     it('should throw error when activity creation fails', async () => {
       vi.spyOn(activityDomain, 'ensureActivityWithPrimaryContact').mockRejectedValueOnce(
         new Error('Failed to generate activity ID')

@@ -30,7 +30,6 @@ export const schema = {
         contact: submittedContactSchema,
         basic: z
           .object({
-            consentToFeedback: z.boolean(),
             projectApplicantType: z.enum(PROJECT_APPLICANT_LIST as [string, ...string[]]),
             projectName: z.string().min(1).max(255).trim(),
             projectDescription: z.string().trim().min(1).max(4000),

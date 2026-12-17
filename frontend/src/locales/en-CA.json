@@ -1099,9 +1099,6 @@
     "next": "Go to next page",
     "previous": "Go to previous page"
   },
-  "feedbackConsentCard": {
-    "message": "Check this box if you agree to be contacted for user feedback, helping us improve our digital service. Your personal information will not be shared with third parties."
-  },
   "projectIntakeForm": {
     "common": {
       "noOfExpectedUnits": "How many expected units? *"

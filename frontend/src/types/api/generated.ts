@@ -8437,7 +8437,6 @@ export interface operations {
             contactPreference: 'Phone call' | 'Email' | 'Either';
           };
           basic: {
-            consentToFeedback: boolean;
             /** @enum {string} */
             projectApplicantType: 'Business' | 'Individual';
             projectName: string;

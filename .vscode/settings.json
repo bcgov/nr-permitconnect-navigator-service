@@ -41,6 +41,7 @@
   ],
   "i18n-ally.keystyle": "nested",
   "i18n-ally.sourceLanguage": "en-CA",
+  "i18n-ally.displayLanguage": "en-CA",
   "i18n-ally.enabledFrameworks": [
     "vue"
   ]
