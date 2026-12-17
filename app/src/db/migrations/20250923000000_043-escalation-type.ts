@@ -79,6 +79,7 @@ export async function down(knex: Knex): Promise<void> {
       // Revert column adjustments
       .then(() =>
         knex.schema.alterTable('note_history', function (table) {
+          table.dropForeign(['escalation_type']);
           table.string('escalation_type').alter();
         })
       )
