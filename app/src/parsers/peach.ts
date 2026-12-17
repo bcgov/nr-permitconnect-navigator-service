@@ -493,7 +493,7 @@ export function summarizePiesRecord(record: PiesRecord): PeachSummaryResponse | 
   return {
     stage,
     state,
-    onHoldCode: onHoldCode ?? undefined,
+    onHoldCode: onHoldCode,
     submittedDate,
     submittedTime,
     decisionDate,

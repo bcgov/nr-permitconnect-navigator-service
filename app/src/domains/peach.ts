@@ -4,9 +4,9 @@ import { listPeachIntegratedPermits } from './permit.ts';
 import { PiesOnHold } from '#src/db/codes/enums';
 import { generateUpdateStamps } from '#src/db/utils/utils';
 import { getPiesRecord } from '#src/external/peach';
-import { parsePiesRecords } from '#src/parsers/peach';
+import { parsePiesRecords, summarizePiesRecord } from '#src/parsers/peach';
 import { PeachIntegratedSystem } from '#src/utils/enums/permit';
-import { combineDateTime, compareDates, omit } from '#src/utils/index';
+import { combineDateTime, compareDates, omit, Problem } from '#src/utils/index';
 import { getLogger } from '#src/utils/log';
 
 import type { PermitStage, PermitState } from '#src/db/codes/enums';
@@ -17,6 +17,7 @@ import type {
   Permit,
   PermitTracking,
   PiesRecord,
+  SourceSystemKind,
   UpdatedPermitWithNote
 } from '#types';
 
@@ -32,93 +33,6 @@ const PEACH_TRACKING_PRIORITY = [
   PeachIntegratedSystem.VFCBC,
   PeachIntegratedSystem.ATS
 ];
-
-/**
- * Finds the permit tracking with the highest priority, used for fetching PEACH data
- * @param permitTrackings Array of permit tracking objects
- * @returns The highest priority tracker
- */
-export const findPriorityPermitTracking = (
-  permitTrackings: PermitTracking[] | undefined
-): PermitTracking | undefined => {
-  let permitTracking: PermitTracking | undefined;
-  let priorityIndex = PEACH_TRACKING_PRIORITY.length;
-
-  if (!permitTrackings || permitTrackings.length === 0) return permitTracking;
-  // Prioritize which PEACH integrated permit tracking to use
-  for (const pt of permitTrackings) {
-    if (!pt.sourceSystemKind?.integrated) continue;
-    const sourceSystem = pt.sourceSystemKind.sourceSystem as PeachIntegratedSystem;
-
-    const index = PEACH_TRACKING_PRIORITY.indexOf(sourceSystem);
-    if (index === -1) continue;
-
-    if (index > priorityIndex) continue;
-
-    permitTracking = pt;
-    priorityIndex = index;
-  }
-
-  return permitTracking;
-};
-
-/**
- * Finds PCNS permits that are PEACH integrated and their highest priority tracking record, db read only
- * @param repositories - The required repositories
- * @returns Array of permits with their PEACH tracking record id/system
- */
-export const getPeachTrackingRecords = async (
-  repositories: Pick<Repositories, 'permit'>
-): Promise<PeachSystemRecordPermit[]> => {
-  // Only fetch permits that have a peach integrated system permit type
-  const peachIntegratedPermits = await listPeachIntegratedPermits({ permit: repositories.permit });
-
-  // Find the highest priority system record for each permit.
-  return peachIntegratedPermits.flatMap((permit) => {
-    const permitTracking = findPriorityPermitTracking(permit.permitTracking);
-
-    const recordId = permitTracking?.trackingId;
-    const systemId = permitTracking?.sourceSystemKind?.sourceSystem;
-
-    return recordId && systemId ? [{ recordId, systemId, permit }] : [];
-  });
-};
-
-/**
- * Fetches and parses PEACH records for the given tracking records, external calls only
- * @param systemRecordPermits - Permits and their PEACH tracking record id/system
- * @returns Parsed PEACH summaries keyed by systemId + recordId
- */
-export const fetchPeachRecords = async (
-  systemRecordPermits: PeachSystemRecordPermit[]
-): Promise<Record<string, PeachSummaryResponse>> => {
-  // Uses rate limiting with p-limit to avoid overwhelming PEACH with requests, limit is set to 5.
-  const results = await Promise.allSettled(
-    systemRecordPermits.map((srp) => limit(() => getPiesRecord(srp.recordId, srp.systemId)))
-  );
-
-  const records: PiesRecord[] = [];
-  const errors: { index: number; reason: unknown }[] = [];
-  results.forEach((result, index) => {
-    if (result.status === 'fulfilled') records.push(result.value);
-    else errors.push({ index: index, reason: result.reason });
-  });
-
-  log.verbose('PEACH fetch summary', {
-    total: results.length,
-    fetched: records.length,
-    errored: errors.length
-  });
-
-  if (errors.length) {
-    for (const error of errors) {
-      const { recordId, systemId } = systemRecordPermits[error.index];
-      log.warn('PEACH fetch call error:', { recordId, systemId, error: error.reason });
-    }
-  }
-
-  return parsePiesRecords(records);
-};
 
 /**
  * Applies fetched PEACH data to PCNS permits, returns a list of permits used for sending update notifications, db
@@ -244,4 +158,141 @@ export const applyPeachUpdates = async (
   );
 
   return pendingUpdates.flatMap(({ note, notify }, i) => (notify ? [{ permit: upsertedPermits[i], note }] : []));
+};
+
+/**
+ * Fetches and parses PEACH records for the given tracking records, external calls only
+ * @param systemRecordPermits - Permits and their PEACH tracking record id/system
+ * @returns Parsed PEACH summaries keyed by systemId + recordId
+ */
+export const fetchPeachRecords = async (
+  systemRecordPermits: PeachSystemRecordPermit[]
+): Promise<Record<string, PeachSummaryResponse>> => {
+  // Uses rate limiting with p-limit to avoid overwhelming PEACH with requests, limit is set to 5.
+  const results = await Promise.allSettled(
+    systemRecordPermits.map((srp) => limit(() => getPiesRecord(srp.recordId, srp.systemId)))
+  );
+
+  const records: PiesRecord[] = [];
+  const errors: { index: number; reason: unknown }[] = [];
+  results.forEach((result, index) => {
+    if (result.status === 'fulfilled') records.push(result.value);
+    else errors.push({ index: index, reason: result.reason });
+  });
+
+  log.verbose('PEACH fetch summary', {
+    total: results.length,
+    fetched: records.length,
+    errored: errors.length
+  });
+
+  if (errors.length) {
+    for (const error of errors) {
+      const { recordId, systemId } = systemRecordPermits[error.index];
+      log.warn('PEACH fetch call error:', { recordId, systemId, error: error.reason });
+    }
+  }
+
+  return parsePiesRecords(records);
+};
+
+/**
+ * Finds the permit tracking with the highest priority, used for fetching PEACH data
+ * @param permitTrackings Array of permit tracking objects
+ * @param sourceSystemKinds Optional array of source system kinds for additional context
+ * @returns The highest priority tracker
+ */
+export const findPriorityPermitTracking = (
+  permitTrackings: PermitTracking[] | undefined,
+  sourceSystemKinds?: SourceSystemKind[]
+): PermitTracking | undefined => {
+  let permitTracking: PermitTracking | undefined;
+  let priorityIndex = PEACH_TRACKING_PRIORITY.length;
+
+  if (!permitTrackings || permitTrackings.length === 0) return permitTracking;
+  // Prioritize which PEACH integrated permit tracking to use
+  for (const pt of permitTrackings) {
+    const sourceSystemKind =
+      pt.sourceSystemKind ?? sourceSystemKinds?.find((ssk) => ssk.sourceSystemKindId === pt.sourceSystemKindId);
+
+    if (!pt.trackingId || !sourceSystemKind?.integrated) continue;
+
+    const { sourceSystem } = sourceSystemKind;
+
+    const index = PEACH_TRACKING_PRIORITY.indexOf(sourceSystem as PeachIntegratedSystem);
+    if (index === -1) continue;
+
+    if (index > priorityIndex) continue;
+
+    permitTracking = { ...pt, sourceSystemKind };
+
+    priorityIndex = index;
+  }
+
+  return permitTracking;
+};
+
+/**
+ * Finds PCNS permits that are PEACH integrated and their highest priority tracking record, db read only
+ * @param repositories - The required repositories
+ * @returns Array of permits with their PEACH tracking record id/system
+ */
+export const getPeachTrackingRecords = async (
+  repositories: Pick<Repositories, 'permit'>
+): Promise<PeachSystemRecordPermit[]> => {
+  // Only fetch permits that have a peach integrated system permit type
+  const peachIntegratedPermits = await listPeachIntegratedPermits({ permit: repositories.permit });
+
+  // Find the highest priority system record for each permit.
+  return peachIntegratedPermits.flatMap((permit) => {
+    const permitTracking = findPriorityPermitTracking(permit.permitTracking);
+
+    const recordId = permitTracking?.trackingId;
+    const systemId = permitTracking?.sourceSystemKind?.sourceSystem;
+
+    return recordId && systemId ? [{ recordId, systemId, permit }] : [];
+  });
+};
+
+/**
+ * Checks whether the given source system or source system kind ID corresponds to a PEACH-integrated source system.
+ * @param sourceSystem The source system id or source system kind id to check
+ * @param sourceSystemKinds Array of source system kinds for context
+ * @returns True if the source system is PEACH integrated, false otherwise
+ */
+export const isPeachIntegratedAuthSourceSystem = (
+  sourceSystem: number | string,
+  sourceSystemKinds: SourceSystemKind[]
+): boolean => {
+  const hasIntegratedSourceSystemKind = sourceSystemKinds.some(
+    (ssk) => ssk.integrated && (ssk.sourceSystem === sourceSystem || ssk.sourceSystemKindId === sourceSystem)
+  );
+  return hasIntegratedSourceSystemKind;
+};
+
+/**
+ * Validates the PEACH record referenced by an integrated permit tracking record.
+ * @param permitTracking - Permit tracking record containing the PEACH record ID and source system.
+ * @returns True when the PEACH record has a valid summary, or false when the PEACH record is not found.
+ * False indicates that validation was skipped.
+ * @throws {Error} If the record summary is invalid or PEACH returns any other error.
+ */
+export const validatePeachPermitTracking = async (permitTracking: PermitTracking): Promise<boolean> => {
+  let peachRecord: PiesRecord | undefined;
+  try {
+    peachRecord = await getPiesRecord(permitTracking.trackingId!, permitTracking.sourceSystemKind!.sourceSystem);
+  } catch (error) {
+    if (!(error instanceof Problem) || error.status !== 404) throw error;
+    const peachError = error.toObject().extra?.peachError;
+    if (peachError?.asset_id && peachError?.system_id) {
+      log.warn('PEACH record not found; skipping PEACH validation', { permitId: permitTracking.permitId });
+      return false;
+    } else {
+      throw error;
+    }
+  }
+
+  const peachSummary = summarizePiesRecord(peachRecord);
+  if (!peachSummary) throw new Problem(400, { detail: 'Invalid Peach record summary' });
+  return true;
 };

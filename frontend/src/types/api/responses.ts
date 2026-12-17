@@ -51,7 +51,7 @@ export type GetCodeTablesResponse = Record<CodeTableName, Code[]>;
 export interface GetPeachSummaryResponse {
   stage: PermitStage;
   state: PermitState;
-  onHoldCode?: PiesOnHold;
+  onHoldCode: PiesOnHold | null;
   submittedDate: string | null;
   submittedTime: string | null;
   consultationStartDate: string | null;

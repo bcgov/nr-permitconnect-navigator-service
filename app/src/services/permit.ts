@@ -2,7 +2,11 @@ import { randomUUID } from 'node:crypto';
 
 import { unitOfWork } from '#src/db/unitOfWork';
 import { activityContactScope } from '#src/db/utils/utils';
-import { findPriorityPermitTracking } from '#src/domains/peach';
+import {
+  findPriorityPermitTracking,
+  isPeachIntegratedAuthSourceSystem,
+  validatePeachPermitTracking
+} from '#src/domains/peach';
 import {
   buildAppliedPermits,
   createPermitUpdateNote,
@@ -12,8 +16,6 @@ import {
 } from '#src/domains/permit';
 import { upsertPermitTracking } from '#src/domains/permitTracking';
 import { email } from '#src/external/ches';
-import { getPiesRecord } from '#src/external/peach';
-import { summarizePiesRecord } from '#src/parsers/peach';
 import { getScopeUserId } from '#src/parsers/responseFiltering';
 import { getLogger } from '#src/utils/log';
 import Problem from '#src/utils/problem';
@@ -37,13 +39,6 @@ import type {
 import type { Initiative } from '#src/utils/enums/application';
 
 const log = getLogger(import.meta.filename);
-
-function checkIfPeachIntegratedAuthType(sourceSystem: string, sourceSystemKinds: SourceSystemKind[]): boolean {
-  const hasIntegratedSourceSystemKind = sourceSystemKinds.some(
-    (ssk) => ssk.integrated && ssk.sourceSystem === sourceSystem
-  );
-  return hasIntegratedSourceSystemKind;
-}
 
 const snapshotPermitStatus = (p: Partial<Permit>) => ({
   state: p.state,
@@ -246,34 +241,31 @@ export const searchPermitsService = async (
  * @param permitNoteData Permit note array
  * @param permitTrackingData Permit tracking array
  * @param permitTypeData Permit type object
+ * @param sourceSystemKinds Optional array of source system kinds
  * @returns A Promise that resolves to the created/updated permit
  */
 export const upsertPermitService = async (
   permitData: UpsertPermitInput,
   permitNoteData: UpsertPermitBodyInput['permitNote'],
   permitTrackingData: UpsertPermitBodyInput['permitTracking'],
-  permitTypeData: UpsertPermitBodyInput['permitType']
+  permitTypeData: UpsertPermitBodyInput['permitType'],
+  sourceSystemKinds?: SourceSystemKind[]
 ): Promise<Permit> => {
-  const peachIntegratedTracking = findPriorityPermitTracking(permitTrackingData as PermitTracking[] | undefined);
+  const peachIntegratedTracking = findPriorityPermitTracking(
+    permitTrackingData as PermitTracking[] | undefined,
+    sourceSystemKinds ?? []
+  );
 
   // Check if this permit type is PEACH integrated, only matters with a PEACH tracking record
-  const isPeachIntegratedAuth =
-    !!peachIntegratedTracking &&
-    (await unitOfWork.execute(async ({ sourceSystemKind }) => {
-      const sourceSystemKinds = await sourceSystemKind.list();
-      return checkIfPeachIntegratedAuthType(permitTypeData?.sourceSystem ?? '', sourceSystemKinds);
-    }));
-  let isValidPeachPermit = false;
+  const isPeachIntegratedAuthType = isPeachIntegratedAuthSourceSystem(
+    permitTypeData?.sourceSystem ?? '',
+    sourceSystemKinds ?? []
+  );
 
   // Validate the PEACH record
-  if (isPeachIntegratedAuth) {
-    const peachRecord = await getPiesRecord(
-      peachIntegratedTracking.trackingId!,
-      peachIntegratedTracking.sourceSystemKind!.sourceSystem
-    );
-    const peachSummary = summarizePiesRecord(peachRecord);
-    isValidPeachPermit = !!peachSummary;
-    if (!isValidPeachPermit) throw new Problem(400, { detail: 'Invalid Peach record summary' });
+  let isValidPeachPermit = false;
+  if (isPeachIntegratedAuthType && peachIntegratedTracking) {
+    isValidPeachPermit = await validatePeachPermitTracking(peachIntegratedTracking);
   }
 
   const { data, emails } = await unitOfWork.execute(

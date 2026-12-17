@@ -13,7 +13,6 @@ import { mockRepos } from '#tests/__mocks__/unitOfWorkMock';
 import { PermitStage, PermitState } from '#src/db/codes/enums';
 import { unitOfWork } from '#src/db/unitOfWork';
 import { activityContactScope } from '#src/db/utils/utils';
-import * as peachDomain from '#src/domains/peach';
 import * as permitDomain from '#src/domains/permit';
 import * as permitTrackingDomain from '#src/domains/permitTracking';
 import * as chesExternal from '#src/external/ches';
@@ -21,7 +20,7 @@ import * as externalPeach from '#src/external/peach';
 import * as peachParser from '#src/parsers/peach';
 import * as permitService from '#src/services/permit';
 import { Initiative } from '#src/utils/enums/application';
-import { PermitNeeded } from '#src/utils/enums/permit';
+import { PeachIntegratedSystem, PermitNeeded } from '#src/utils/enums/permit';
 import Problem from '#src/utils/problem';
 
 import type { CurrentAuthorization, IntakePermitRequest } from '#types';
@@ -34,7 +33,6 @@ const createPermitUpdateNoteSpy = vi
 const preparePermitUpdateEmailsSpy = vi.spyOn(permitDomain, 'preparePermitUpdateEmails');
 const prepareIntakePermitEmails = vi.spyOn(permitDomain, 'prepareIntakePermitEmails');
 const upsertPermitTrackingSpy = vi.spyOn(permitTrackingDomain, 'upsertPermitTracking');
-const findPriorityPermitTrackingSpy = vi.spyOn(peachDomain, 'findPriorityPermitTracking');
 const getPiesRecordSpy = vi.spyOn(externalPeach, 'getPiesRecord');
 const summarizePiesRecordSpy = vi.spyOn(peachParser, 'summarizePiesRecord');
 const emailSpy = vi.spyOn(chesExternal, 'email').mockResolvedValue({} as never);
@@ -316,7 +314,6 @@ describe('permit service', () => {
     });
 
     it('upserts permit tracking items when permitTrackingData is provided', async () => {
-      mockRepos.sourceSystemKind.list.mockResolvedValueOnce([] as never);
       mockRepos.permit.findFirst.mockResolvedValueOnce(null as never);
       mockRepos.permit.upsert.mockResolvedValueOnce(TEST_PERMIT_1 as never);
       mockRepos.permit.findUniqueOrThrow.mockResolvedValueOnce(TEST_PERMIT_1 as never);
@@ -340,32 +337,142 @@ describe('permit service', () => {
     });
 
     it('throws 400 when PEACH integrated but record summary is invalid', async () => {
-      const integratedSystem = { ...TEST_PERMIT_TYPE_1, integrated: true, sourceSystem: 'VFCBC' };
-      const trackingData = [{ trackingId: 'REC-123', sourceSystemKind: integratedSystem }];
+      const integratedSystem = TEST_PERMIT_1.permitTracking![0].sourceSystemKind!;
+      const trackingData = [{ trackingId: 'REC-123', sourceSystemKindId: integratedSystem.sourceSystemKindId }];
 
-      mockRepos.sourceSystemKind.list.mockResolvedValueOnce([integratedSystem] as never);
-      findPriorityPermitTrackingSpy.mockReturnValueOnce(trackingData[0] as never);
       getPiesRecordSpy.mockResolvedValueOnce({} as never);
       summarizePiesRecordSpy.mockReturnValueOnce(undefined as never);
 
       await expect(
-        permitService.upsertPermitService(TEST_PERMIT_1 as never, undefined, trackingData as never, {
-          ...TEST_PERMIT_TYPE_1,
-          sourceSystem: 'VFCBC'
-        })
+        permitService.upsertPermitService(
+          TEST_PERMIT_1 as never,
+          undefined,
+          trackingData,
+          { ...TEST_PERMIT_TYPE_1, sourceSystem: PeachIntegratedSystem.VFCBC },
+          [integratedSystem]
+        )
       ).rejects.toThrow(new Problem(400, { detail: 'Invalid Peach record summary' }));
+
+      expect(getPiesRecordSpy).toHaveBeenCalledTimes(1);
+      expect(getPiesRecordSpy).toHaveBeenCalledWith('REC-123', PeachIntegratedSystem.VFCBC);
+    });
+
+    it('saves a status change without PEACH notifications when the record is not found', async () => {
+      const integratedSystem = TEST_PERMIT_1.permitTracking![0].sourceSystemKind!;
+      const trackingData = [{ trackingId: 'REC-123', sourceSystemKindId: integratedSystem.sourceSystemKindId }];
+      const oldPermit = { ...TEST_PERMIT_1, state: 'SUBMITTED' };
+      const newPermit = { ...TEST_PERMIT_1, state: 'APPROVED' };
+
+      getPiesRecordSpy.mockRejectedValueOnce(
+        new Problem(404, undefined, {
+          extra: { peachError: { asset_id: 'REC-123', system_id: integratedSystem.sourceSystem } }
+        })
+      );
+      mockRepos.permit.findFirst.mockResolvedValueOnce(oldPermit as never);
+      mockRepos.permit.upsert.mockResolvedValueOnce(newPermit as never);
+      mockRepos.permit.findUniqueOrThrow.mockResolvedValueOnce(newPermit as never);
+      mockRepos.permitTracking.deleteMany.mockResolvedValueOnce({ count: 0 } as never);
+      upsertPermitTrackingSpy.mockResolvedValueOnce(undefined as never);
+
+      const result = await permitService.upsertPermitService(
+        newPermit as never,
+        undefined,
+        trackingData,
+        { ...TEST_PERMIT_TYPE_1, sourceSystem: PeachIntegratedSystem.VFCBC },
+        [integratedSystem]
+      );
+
+      expect(result).toStrictEqual(newPermit);
+      expect(getPiesRecordSpy).toHaveBeenCalledTimes(1);
+      expect(getPiesRecordSpy).toHaveBeenCalledWith('REC-123', PeachIntegratedSystem.VFCBC);
+      expect(mockRepos.permit.upsert).toHaveBeenCalledTimes(1);
+      expect(mockRepos.permit.upsert).toHaveBeenCalledWith(
+        { permitId: newPermit.permitId },
+        expect.objectContaining({ permitId: newPermit.permitId }),
+        expect.objectContaining({ permitId: newPermit.permitId })
+      );
+      expect(upsertPermitTrackingSpy).toHaveBeenCalledTimes(1);
+      expect(upsertPermitTrackingSpy).toHaveBeenCalledWith(
+        { permitTracking: mockRepos.permitTracking },
+        expect.objectContaining({ trackingId: 'REC-123', sourceSystemKindId: integratedSystem.sourceSystemKindId })
+      );
+      expect(summarizePiesRecordSpy).not.toHaveBeenCalled();
+      expect(createPermitUpdateNoteSpy).not.toHaveBeenCalled();
+      expect(preparePermitUpdateEmailsSpy).not.toHaveBeenCalled();
+      expect(emailSpy).not.toHaveBeenCalled();
+    });
+
+    it('still prepares a notification for an explicit note when the PEACH record is not found', async () => {
+      const integratedSystem = TEST_PERMIT_1.permitTracking![0].sourceSystemKind!;
+      const trackingData = [{ trackingId: 'REC-123', sourceSystemKindId: integratedSystem.sourceSystemKindId }];
+      getPiesRecordSpy.mockRejectedValueOnce(
+        new Problem(404, undefined, {
+          extra: { peachError: { asset_id: 'REC-123', system_id: integratedSystem.sourceSystem } }
+        })
+      );
+      mockRepos.permit.findFirst.mockResolvedValueOnce(TEST_PERMIT_1 as never);
+      mockRepos.permit.upsert.mockResolvedValueOnce(TEST_PERMIT_1 as never);
+      mockRepos.permit.findUniqueOrThrow.mockResolvedValueOnce(TEST_PERMIT_1 as never);
+      mockRepos.permitTracking.deleteMany.mockResolvedValueOnce({ count: 0 } as never);
+      upsertPermitTrackingSpy.mockResolvedValueOnce(undefined as never);
+      preparePermitUpdateEmailsSpy.mockResolvedValueOnce([]);
+
+      await permitService.upsertPermitService(
+        TEST_PERMIT_1 as never,
+        [{ note: 'Manual update' }],
+        trackingData,
+        { ...TEST_PERMIT_TYPE_1, sourceSystem: PeachIntegratedSystem.VFCBC },
+        [integratedSystem]
+      );
+
+      expect(getPiesRecordSpy).toHaveBeenCalledTimes(1);
+      expect(getPiesRecordSpy).toHaveBeenCalledWith('REC-123', PeachIntegratedSystem.VFCBC);
+      expect(createPermitUpdateNoteSpy).toHaveBeenCalledTimes(1);
+      expect(createPermitUpdateNoteSpy).toHaveBeenCalledWith(expect.anything(), TEST_PERMIT_1, 'Manual update');
+      expect(preparePermitUpdateEmailsSpy).toHaveBeenCalledTimes(1);
+      expect(preparePermitUpdateEmailsSpy).toHaveBeenCalledWith(
+        expect.anything(),
+        TEST_PERMIT_1,
+        false,
+        TEST_PERMIT_NOTE_1.note
+      );
+    });
+
+    it.each([
+      ['other PEACH 404s', new Problem(404)],
+      ['incomplete PEACH 404s', new Problem(404, undefined, { extra: { peachError: { asset_id: 'REC-123' } } })],
+      [
+        'PEACH server errors',
+        new Problem(500, undefined, { extra: { peachError: { asset_id: 'REC-123', system_id: 'ITSM-6117' } } })
+      ]
+    ])('does not save on %s', async (_description, error) => {
+      const integratedSystem = TEST_PERMIT_1.permitTracking![0].sourceSystemKind!;
+      const trackingData = [{ trackingId: 'REC-123', sourceSystemKindId: integratedSystem.sourceSystemKindId }];
+      getPiesRecordSpy.mockRejectedValueOnce(error);
+
+      await expect(
+        permitService.upsertPermitService(
+          TEST_PERMIT_1 as never,
+          undefined,
+          trackingData,
+          { ...TEST_PERMIT_TYPE_1, sourceSystem: PeachIntegratedSystem.VFCBC },
+          [integratedSystem]
+        )
+      ).rejects.toBe(error);
+
+      expect(getPiesRecordSpy).toHaveBeenCalledTimes(1);
+      expect(getPiesRecordSpy).toHaveBeenCalledWith('REC-123', PeachIntegratedSystem.VFCBC);
+      expect(mockRepos.permit.upsert).not.toHaveBeenCalled();
     });
 
     it('calls preparePermitUpdateEmails for integrated permits on status changes even w/ empty note', async () => {
-      const integratedSystem = { ...TEST_PERMIT_TYPE_1, integrated: true, sourceSystem: 'VFCBC' };
-      const trackingData = [{ trackingId: 'REC-123', sourceSystemKind: integratedSystem }];
+      const integratedSystem = TEST_PERMIT_1.permitTracking![0].sourceSystemKind!;
+      const trackingData = [{ trackingId: 'REC-123', sourceSystemKindId: integratedSystem.sourceSystemKindId }];
       const oldPermit = { ...TEST_PERMIT_1, state: 'SUBMITTED', stage: 'APPLICATION_SUBMISSION' };
       const newPermit = { ...TEST_PERMIT_1, state: 'APPROVED', stage: 'DECISION' };
 
-      mockRepos.sourceSystemKind.list.mockResolvedValueOnce([integratedSystem] as never);
-      findPriorityPermitTrackingSpy.mockReturnValueOnce(trackingData[0] as never);
       getPiesRecordSpy.mockResolvedValueOnce({} as never);
-      summarizePiesRecordSpy.mockReturnValueOnce({} as never); // Returns valid truthy summary
+      summarizePiesRecordSpy.mockReturnValueOnce({} as never);
 
       mockRepos.permit.findFirst.mockResolvedValueOnce(oldPermit as never);
       mockRepos.permit.upsert.mockResolvedValueOnce(newPermit as never);
@@ -376,10 +483,14 @@ describe('permit service', () => {
       await permitService.upsertPermitService(
         newPermit as never,
         [{ permitId: newPermit.permitId, note: '   ' } as never], // Empty/whitespace note
-        trackingData as never,
-        { ...TEST_PERMIT_TYPE_1, sourceSystem: 'VFCBC' }
+        trackingData,
+        { ...TEST_PERMIT_TYPE_1, sourceSystem: PeachIntegratedSystem.VFCBC },
+        [integratedSystem]
       );
 
+      expect(getPiesRecordSpy).toHaveBeenCalledTimes(1);
+      expect(getPiesRecordSpy).toHaveBeenCalledWith('REC-123', PeachIntegratedSystem.VFCBC);
+      expect(createPermitUpdateNoteSpy).toHaveBeenCalledTimes(1);
       expect(createPermitUpdateNoteSpy).toHaveBeenCalledWith(expect.anything(), newPermit, undefined);
       expect(preparePermitUpdateEmailsSpy).toHaveBeenCalledTimes(1);
       expect(preparePermitUpdateEmailsSpy).toHaveBeenCalledWith(
