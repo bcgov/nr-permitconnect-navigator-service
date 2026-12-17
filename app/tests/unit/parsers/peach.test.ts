@@ -163,6 +163,18 @@ describe('peachRecordParser', () => {
       expect(summarizePiesRecord(record)).toBeNull();
     });
 
+    it('sets onHoldCode to null when there are no on-hold events', () => {
+      const record = structuredClone(TEST_PEACH_RECORD_1);
+      record.on_hold_event_set = [];
+
+      const summary = summarizePiesRecord(record);
+
+      expect(summary).not.toBeNull();
+      if (!summary) throw new Error('Expected PEACH summary');
+
+      expect(summary.onHoldCode).toBeNull();
+    });
+
     it('process event sets status when there is no active on hold events (with end date/time)', () => {
       const record = structuredClone(TEST_PEACH_RECORD_1);
       const endedOnHoldEventDate = {
@@ -181,6 +193,7 @@ describe('peachRecordParser', () => {
 
       expect(summary1.stage).toBe(PermitStage.TECHNICAL_REVIEW);
       expect(summary1.state).toBe(PermitState.IN_PROGRESS);
+      expect(summary1.onHoldCode).toBeNull();
 
       const endedOnHoldEventDateTime = {
         ...TEST_PEACH_ON_HOLD_EVENT_1,
@@ -198,6 +211,7 @@ describe('peachRecordParser', () => {
 
       expect(summary2.stage).toBe(PermitStage.TECHNICAL_REVIEW);
       expect(summary2.state).toBe(PermitState.IN_PROGRESS);
+      expect(summary2.onHoldCode).toBeNull();
     });
 
     it('process event sets status when it is newer than the latest active on-hold event', () => {

@@ -331,7 +331,7 @@ export async function down(knex: Knex): Promise<void> {
 
       .then(() =>
         knex.schema.raw(`alter table public.submission
-        drop constraint submission_financially_supported_housing_coop_check,
+        drop constraint if exists submission_financially_supported_housing_coop_check,
         alter column financially_supported_housing_coop set data type boolean
         using case
             when financially_supported_housing_coop = 'Yes' then true
@@ -343,7 +343,7 @@ export async function down(knex: Knex): Promise<void> {
 
       .then(() =>
         knex.schema.raw(`alter table public.submission
-        drop constraint submission_financially_supported_non_profit_check,
+        drop constraint if exists submission_financially_supported_non_profit_check,
         alter column financially_supported_non_profit set data type boolean
         using case
             when financially_supported_non_profit = 'Yes' then true
@@ -355,7 +355,7 @@ export async function down(knex: Knex): Promise<void> {
 
       .then(() =>
         knex.schema.raw(`alter table public.submission
-        drop constraint submission_financially_supported_indigenous_check,
+        drop constraint if exists submission_financially_supported_indigenous_check,
         alter column financially_supported_indigenous set data type boolean
         using case
             when financially_supported_indigenous = 'Yes' then true
@@ -367,7 +367,7 @@ export async function down(knex: Knex): Promise<void> {
 
       .then(() =>
         knex.schema.raw(`alter table public.submission
-        drop constraint submission_financially_supported_bc_check,
+        drop constraint if exists submission_financially_supported_bc_check,
         alter column financially_supported_bc set data type boolean
         using case
             when financially_supported_bc = 'Yes' then true
