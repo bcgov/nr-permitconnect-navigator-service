@@ -1,6 +1,6 @@
 import { z } from 'zod';
 
-import { BRING_FORWARD_TYPE_LIST, NOTE_TYPE_LIST } from '@/utils/constants/projectCommon';
+import { BRING_FORWARD_TYPE_LIST } from '@/utils/constants/projectCommon';
 import { NoteType } from '@/utils/enums/projectCommon';
 import { isOneOf } from '@/utils/utils';
 import { addIssue, evenWithIssues, oneOfMessage, requiredString } from '@/utils/zodSchema';
@@ -16,7 +16,7 @@ export function createNoteFormSchema({ t }: Pick<CreateSchemaOptions, 't'>) {
       bringForwardState: z.unknown().optional(),
       noteHistoryId: z.string().optional(),
       note: z.string().nullish(),
-      type: z.enum(NOTE_TYPE_LIST as [NoteType, ...NoteType[]], oneOfMessage('Note type', NOTE_TYPE_LIST)).optional(),
+      type: z.enum(NoteType, oneOfMessage('Note type', Object.values(NoteType))).optional(),
       title: requiredString('Title').max(255, t('note.noteForm.titleLong')),
       escalateToDirector: z.boolean().optional(),
       escalateToSupervisor: z.boolean().optional(),

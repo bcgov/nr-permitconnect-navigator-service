@@ -86,7 +86,7 @@ export type IntakeFormCategory = (typeof IntakeFormCategory)[keyof typeof Intake
 export const NoteType = {
   GENERAL: 'General',
   BRING_FORWARD: 'Bring forward',
-  ROADMAP: 'Roadmap'
+  ROADMAP: 'Roadmap' // Left for Legacy - not to be in any lists
 } as const;
 
 export type NoteType = (typeof NoteType)[keyof typeof NoteType];

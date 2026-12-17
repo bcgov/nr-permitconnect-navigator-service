@@ -56,7 +56,7 @@ export const ENQUIRY_TYPE_LIST = [
   SubmissionType.INAPPLICABLE
 ];
 
-export const NOTE_TYPE_LIST = [NoteType.GENERAL, NoteType.BRING_FORWARD, NoteType.ROADMAP];
+export const NOTE_TYPE_LIST = [NoteType.GENERAL, NoteType.BRING_FORWARD];
 
 export const PROJECT_APPLICANT_LIST = [ProjectApplicant.BUSINESS, ProjectApplicant.INDIVIDUAL];
 
