@@ -20,7 +20,6 @@ import {
   AppliedPermitsIntakeCard,
   PermitLearnCard,
   InvestigatePermitsCard,
-  FeedbackConsentCard,
   SaveDraftButton,
   ResidentialUnitsCard,
   RentalUnitsCard,
@@ -434,7 +433,6 @@ watch(activeStep, () => {
           <AppliedPermitsIntakeCard :tab="3" />
           <PermitLearnCard />
           <InvestigatePermitsCard :tab="3" />
-          <FeedbackConsentCard :tab="3" />
           <StepperNavigation
             v-model:active-step="activeStep"
             :next-disabled="true"

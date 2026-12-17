@@ -4,7 +4,6 @@ export { default as BcHydroNumberCard } from './BcHydroNumberCard.vue';
 export { default as CollectionDisclaimer } from './CollectionDisclaimer.vue';
 export { default as ContactCardIntakeForm } from './ContactCardIntakeForm.vue';
 export { default as ContactCardNavForm } from './ContactCardNavForm.vue';
-export { default as FeedbackConsentCard } from './FeedbackConsentCard.vue';
 export { default as FinanciallySupportedCard } from './FinanciallySupportedCard.vue';
 export { default as InvestigatePermitsCard } from './InvestigatePermitsCard.vue';
 export { default as LocationAdditionalCard } from './LocationAdditionalCard.vue';
