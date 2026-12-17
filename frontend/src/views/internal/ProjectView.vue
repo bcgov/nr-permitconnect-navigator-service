@@ -9,7 +9,6 @@ import ProjectEnquiryTab from '@/components/projectCommon/ProjectEnquiryTab.vue'
 import ProjectFilesTab from '@/components/projectCommon/ProjectFilesTab.vue';
 import ProjectInformationTab from '@/components/projectCommon/ProjectInformationTab.vue';
 import ProjectNotesTab from '@/components/projectCommon/ProjectNotesTab.vue';
-import ProjectRoadmapTab from '@/components/projectCommon/ProjectRoadmapTab.vue';
 import ProjectTeamTab from '@/components/projectCommon/ProjectTeamTab.vue';
 import { Button, Tab, Tabs, TabList, TabPanel, TabPanels } from '@/lib/primevue';
 import {
@@ -21,11 +20,10 @@ import {
   housingProjectService,
   noteHistoryService,
   permitService,
-  roadmapService,
   userService
 } from '@/services';
-import { useAppStore, useAuthZStore, useProjectStore } from '@/store';
-import { Action, Initiative, Resource, RouteName } from '@/utils/enums/application';
+import { useAppStore, useProjectStore } from '@/store';
+import { Initiative, RouteName } from '@/utils/enums/application';
 import {
   projectAuthorizationRouteNameKey,
   projectEnquiryRouteNameKey,
@@ -144,8 +142,6 @@ onBeforeMount(async () => {
       enquiryService.listRelatedEnquiries({ activityId: project.activityId }),
       activityContactService.listActivityContacts({ activityId: project.activityId })
     ]);
-    const roadMapNote = await roadmapService.getRoadmapNote({ activityId: project.activityId });
-
     project.relatedEnquiries = relatedEnquiries.map((x: Enquiry) => x.activityId).join(', ');
     documents.forEach((d: Document) => {
       d.extension = getFilenameAndExtension(d.filename).extension;
@@ -158,7 +154,6 @@ onBeforeMount(async () => {
     projectStore.setNoteHistory(notes);
     projectStore.setPermits(permits);
     projectStore.setRelatedEnquiries(relatedEnquiries);
-    projectStore.setRoadmapNote(roadMapNote);
 
     liveName.value = project.projectName ?? '';
 
@@ -247,16 +242,15 @@ onBeforeMount(async () => {
         <span class="underline">{{ t('views.i.projectView.tabNotes') }}</span>
         ({{ getNoteHistory.length }})
       </Tab>
-      <Tab :value="4">{{ t('views.i.projectView.tabRoadmap') }}</Tab>
       <Tab
-        :value="5"
+        :value="4"
         class="no-underline"
       >
         <span class="underline">{{ t('views.i.projectView.tabRelatedEnquiries') }}</span>
         ({{ getRelatedEnquiries.length }})
       </Tab>
       <Tab
-        :value="6"
+        :value="5"
         class="no-underline"
       >
         <span class="underline">{{ t('views.i.projectView.tabProjectTeam') }}</span>
@@ -277,15 +271,9 @@ onBeforeMount(async () => {
         <ProjectNotesTab />
       </TabPanel>
       <TabPanel :value="4">
-        <ProjectRoadmapTab
-          v-if="getProject"
-          :editable="!getProjectIsCompleted && useAuthZStore().can(getInitiative, Resource.ROADMAP, Action.CREATE)"
-        />
-      </TabPanel>
-      <TabPanel :value="5">
         <ProjectEnquiryTab />
       </TabPanel>
-      <TabPanel :value="6">
+      <TabPanel :value="5">
         <ProjectTeamTab v-if="getProject && !loading" />
       </TabPanel>
     </TabPanels>

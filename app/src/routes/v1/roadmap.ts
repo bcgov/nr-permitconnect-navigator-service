@@ -11,6 +11,7 @@ import { Action, IdentityProviderKind, Resource } from '#src/utils/enums/applica
 import { noteHistorySchema } from '#src/schemas/response/noteHistory';
 import { FORBIDDEN_RESPONSE, UNAUTHORIZED_RESPONSE, VALIDATION_ERROR_RESPONSE } from '#src/schemas/response/problem';
 import { schema } from '#src/schemas/request/roadmap';
+import Problem from '#src/utils/problem';
 
 import type { Router } from 'express';
 
@@ -26,6 +27,11 @@ export default function createRoadmapRouter(basePath: string, tagPrefix: string)
   router.use(requireSomeAuth);
   router.use(hasIdentity(IdentityProviderKind.AZUREIDIR));
   router.use(requireSomeGroup);
+
+  // Roadmap is disabled, not removed: delete this to re-enable it
+  router.use(() => {
+    throw new Problem(404, { detail: 'Roadmap is currently disabled.' });
+  });
 
   openapiRoute(basePath, router, {
     method: 'post',

@@ -217,7 +217,7 @@ describe('ProjectView.vue', () => {
     expect(wrapper.findComponent(ProjectFilesTab).exists()).toBe(true);
     expect(wrapper.findComponent(ProjectAuthorizationsTab).exists()).toBe(true);
     expect(wrapper.findComponent(ProjectNotesTab).exists()).toBe(true);
-    expect(wrapper.findComponent(ProjectRoadmapTab).exists()).toBe(true);
+    expect(wrapper.findComponent(ProjectRoadmapTab).exists()).toBe(false); // Roadmap tab now disabled
     expect(wrapper.findComponent(ProjectEnquiryTab).exists()).toBe(true);
     expect(wrapper.findComponent(ProjectTeamTab).exists()).toBe(true);
   });
