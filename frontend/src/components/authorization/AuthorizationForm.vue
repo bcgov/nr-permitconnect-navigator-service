@@ -174,7 +174,7 @@ function handlePeachIntegrationChange(now: boolean, prev?: boolean) {
 
   // Leaving a PEACH-integrated state, remove template from note
   if (!now && wasPeachIntegrated) {
-    if (currentNote && currentNote.includes(peachUpdateNotePlaceholder)) {
+    if (currentNote?.includes(peachUpdateNotePlaceholder)) {
       const cleanedNote = currentNote
         .replaceAll(peachUpdateNotePlaceholder, '')
         .replaceAll(/\n{2,}/g, '\n\n') // normalize excess newlines
@@ -365,7 +365,7 @@ async function onSubmit(data: GenericObject) {
 onBeforeMount(async () => {
   initializeFormValues();
   const response: SourceSystemKind[] = await sourceSystemKindService.listSourceSystemKinds();
-  sourceSystemKinds.value = response.sort(sortForDisplayOrder);
+  sourceSystemKinds.value = [...response].sort(sortForDisplayOrder);
   if (authorization?.updatedBy) {
     updatedBy.value = (await userService.searchUsers({ userId: [authorization?.updatedBy] }))[0];
   }
