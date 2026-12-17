@@ -125,7 +125,6 @@ async function onSubmit(data: FormSchemaType) {
     const payload: RequestBody<'submitHousingProjectDraft'> = {
       activityId: draft.value?.activityId,
       basic: {
-        consentToFeedback: data.basic.consentToFeedback,
         projectApplicantType: data.basic.projectApplicantType,
         registeredId: data.basic.registeredId,
         registeredName: data.basic.registeredName,
@@ -220,7 +219,6 @@ onBeforeMount(() => {
       // Unknown stored values are dropped, so the form asks for them again
       initialFormValues.value = {
         basic: {
-          consentToFeedback: project.consentToFeedback,
           projectApplicantType: toOneOf(PROJECT_APPLICANT_LIST, project.projectApplicantType),
           isDevelopedInBc: project.companyIdRegistered ? BasicResponse.YES : BasicResponse.NO,
           registeredName: project.companyNameRegistered ?? undefined,
@@ -267,9 +265,7 @@ onBeforeMount(() => {
     } else {
       const userContact = useContactStore().getContact;
       initialFormValues.value = {
-        basic: {
-          consentToFeedback: false
-        },
+        basic: {},
         contacts: toContactFormValues(userContact),
         housing: {
           singleFamilySelected: false,

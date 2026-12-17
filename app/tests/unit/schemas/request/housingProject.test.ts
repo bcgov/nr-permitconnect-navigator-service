@@ -52,7 +52,6 @@ describe('submitHousingProjectDraft validator', () => {
 
   it('requires registeredName when projectApplicantType is Business', () => {
     const body = validBody({
-      consentToFeedback: true,
       projectApplicantType: 'Business',
       projectName: 'Test Project',
       projectDescription: 'Desc'
@@ -68,7 +67,6 @@ describe('submitHousingProjectDraft validator', () => {
 
   it('passes when projectApplicantType is Business and registeredName is provided', () => {
     const body = validBody({
-      consentToFeedback: true,
       projectApplicantType: 'Business',
       projectName: 'Test Project',
       projectDescription: 'Desc',
@@ -82,7 +80,6 @@ describe('submitHousingProjectDraft validator', () => {
 
   it('rejects a blank projectDescription', () => {
     const body = validBody({
-      consentToFeedback: true,
       projectApplicantType: 'Individual',
       projectName: 'Test Project',
       projectDescription: '  '
@@ -95,7 +92,6 @@ describe('submitHousingProjectDraft validator', () => {
 
   it('does not require registeredName when projectApplicantType is Individual', () => {
     const body = validBody({
-      consentToFeedback: true,
       projectApplicantType: 'Individual',
       projectName: 'Test Project',
       projectDescription: 'Desc'
@@ -119,7 +115,6 @@ describe('submitHousingProjectDraft validator', () => {
     const result = schema.submitHousingProjectDraft.body.safeParse({
       contact: contactWithoutId,
       basic: {
-        consentToFeedback: true,
         projectApplicantType: 'Individual',
         projectName: 'Test Project',
         projectDescription: 'Desc'
@@ -139,7 +134,6 @@ describe('submitHousingProjectDraft validator', () => {
     const result = schema.submitHousingProjectDraft.body.safeParse({
       contact: contactWithoutPreference,
       basic: {
-        consentToFeedback: true,
         projectApplicantType: 'Individual',
         projectName: 'Test Project',
         projectDescription: 'Desc'
@@ -156,7 +150,6 @@ describe('submitHousingProjectDraft validator', () => {
     const result = schema.submitHousingProjectDraft.body.safeParse({
       contact: { ...validContact, notARealField: true },
       basic: {
-        consentToFeedback: true,
         projectApplicantType: 'Individual',
         projectName: 'Test Project',
         projectDescription: 'Desc'

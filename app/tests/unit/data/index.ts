@@ -697,7 +697,6 @@ export const TEST_HOUSING_PROJECT_CREATE: HousingProject = {
 export const TEST_HOUSING_PROJECT_INTAKE: SubmitHousingProjectDraftRequest = {
   activityId: null,
   basic: {
-    consentToFeedback: false,
     projectApplicantType: ProjectApplicant.INDIVIDUAL,
     projectName: 'NAME',
     projectDescription: 'DESCRIPTION',

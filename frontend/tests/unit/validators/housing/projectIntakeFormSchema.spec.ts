@@ -24,7 +24,6 @@ const testHousing = {
 
 const testForm = {
   basic: {
-    consentToFeedback: false,
     projectApplicantType: ProjectApplicant.INDIVIDUAL,
     projectName: 'Project',
     projectDescription: 'Description'
@@ -70,7 +69,6 @@ describe('housing createProjectIntakeSchema', () => {
 
   it('reports every required field on an empty intake', async () => {
     expect((await runSchema(schema, {})).errors).toEqual({
-      'basic.consentToFeedback': 'Consent to feedback is a required field',
       'basic.projectApplicantType': 'Project developed is a required field',
       'basic.projectName': 'Project name is a required field',
       'basic.projectDescription': 'Project description is a required field',

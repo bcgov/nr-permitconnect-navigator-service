@@ -10016,8 +10016,6 @@ paths:
                 basic:
                   type: object
                   properties:
-                    consentToFeedback:
-                      type: boolean
                     projectApplicantType:
                       type: string
                       enum:
@@ -10038,7 +10036,6 @@ paths:
                       type: string
                       nullable: true
                   required:
-                    - consentToFeedback
                     - projectApplicantType
                     - projectName
                     - projectDescription

@@ -31,7 +31,6 @@ import type { FormValues } from '@/utils/zodSchema';
 export function createProjectIntakeSchema(orgBookOptions: OrgBookOption[]) {
   const basic = z
     .looseObject({
-      consentToFeedback: z.boolean(requiredMessage('Consent to feedback')),
       projectApplicantType: requiredOneOf('Project developed', PROJECT_APPLICANT_LIST),
       isDevelopedInBc: z.string().nullish(),
       registeredId: optionalTextSchema('Business ID'),
