@@ -74,7 +74,7 @@ jobs:
         uses: actions/checkout@v7
 
       - name: Login to OpenShift Cluster
-        uses: bcgov/action-oc-runner@111868d1fc50db0a40417ba321d865ef5c931bbd # v1.7.0
+        uses: bcgov/action-oc-runner@09ecfc6141203585ee5fe055a2c6e02b33831971 # v1.7.1
         with:
           oc_server: ${{ secrets.OPENSHIFT_SERVER }}
           oc_token: ${{ secrets.OPENSHIFT_TOKEN }}
@@ -144,7 +144,7 @@ jobs:
         uses: actions/checkout@v7.0.1
 
       - name: Login to OpenShift Cluster
-        uses: bcgov/action-oc-runner@111868d1fc50db0a40417ba321d865ef5c931bbd # v1.7.0
+        uses: bcgov/action-oc-runner@09ecfc6141203585ee5fe055a2c6e02b33831971 # v1.7.1
         with:
           oc_server: ${{ secrets.OPENSHIFT_SERVER }}
           oc_token: ${{ secrets.OPENSHIFT_TOKEN }}
