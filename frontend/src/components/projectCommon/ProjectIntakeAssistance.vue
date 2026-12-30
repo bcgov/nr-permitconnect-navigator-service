@@ -104,10 +104,6 @@ async function onAssistanceRequest() {
             <template #primary>
               <span class="font-bold">'{{ t('projectIntakeAssistance.labels.primaryContact') }}'</span>
             </template>
-
-            <template #basic>
-              <span class="font-bold">'{{ t('projectIntakeAssistance.labels.basicInformation') }}'</span>
-            </template>
           </i18n-t>
 
           <li class="mb-1">{{ t('projectIntakeAssistance.instructions2') }}</li>

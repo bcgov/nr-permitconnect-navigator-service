@@ -219,6 +219,23 @@ describe('ProjectFormNavigator', () => {
 
       expect(patchProjectSpy).toHaveBeenCalledWith(expect.objectContaining({ projectId: testProject.projectId }));
     });
+
+    it('keeps the related enquiries after saving', async () => {
+      patchProjectSpy.mockResolvedValue(testProject);
+
+      const { wrapper } = mountProjectFormNavigator({ project: { ...testProject, relatedEnquiries: 'enquiry123' } });
+      await flushPromises();
+
+      await submitForm(wrapper);
+
+      const values = (
+        wrapper.vm as unknown as { formRef: { getValues: () => DeepPartial<FormSchemaType> } }
+      ).formRef.getValues();
+      expect(patchProjectSpy).toHaveBeenCalledTimes(1);
+      expect(useProjectStore().setProject).toHaveBeenCalledTimes(1);
+      expect(useProjectStore().setProject).toHaveBeenCalledWith({ ...testProject, relatedEnquiries: 'enquiry123' });
+      expect(values.relatedEnquiries?.csv).toBe('enquiry123');
+    });
   });
 
   describe('reopen', () => {

@@ -19,6 +19,7 @@ import {
   RegisteredBusinessCard,
   ValidationBanner
 } from '@/components/form/common';
+import ProjectIntakeAssistance from '@/components/projectCommon/ProjectIntakeAssistance.vue';
 import { createProjectIntakeSchema } from '@/validators/electrification/projectIntakeFormSchema';
 import { Button, useConfirm, useToast } from '@/lib/primevue';
 import { electrificationProjectService } from '@/services';
@@ -218,6 +219,8 @@ onBeforeMount(async () => {
       ref="autoSaveRef"
       :callback="() => onSaveDraft(values, true)"
     />
+    <ProjectIntakeAssistance v-if="getEditable && values?.contacts" />
+
     <CollectionDisclaimer />
     <ValidationBanner />
     <ContactCardIntakeForm :initial-form-values="initialFormValues.contacts" />

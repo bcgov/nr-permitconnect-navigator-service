@@ -22,7 +22,7 @@ import {
   InvestigatePermitsCard,
   SaveDraftButton
 } from '@/components/form/common';
-import ProjectIntakeAssistance from '@/components/housing/project/ProjectIntakeAssistance.vue';
+import ProjectIntakeAssistance from '@/components/projectCommon/ProjectIntakeAssistance.vue';
 import { createProjectIntakeSchema } from '@/validators/general/projectIntakeFormSchema';
 import { Button, Step, StepList, Stepper, StepPanel, StepPanels, useConfirm, useToast } from '@/lib/primevue';
 import { generalProjectService } from '@/services';

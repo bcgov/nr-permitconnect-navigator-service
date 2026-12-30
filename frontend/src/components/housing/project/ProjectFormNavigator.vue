@@ -420,7 +420,9 @@ const onSubmit = async (formValues: GenericObject) => {
     };
 
     // Update project
-    const result = await housingProjectService.patchProject(payload);
+    // The API doesn't return related enquiries, so carry them over or the field goes blank after saving
+    const { relatedEnquiries } = project;
+    const result = { ...(await housingProjectService.patchProject(payload)), relatedEnquiries };
     projectStore.setProject(result);
 
     // Wait a tick for store to propagate

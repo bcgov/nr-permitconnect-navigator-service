@@ -6,7 +6,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import AppDrawer from '@/components/layout/AppDrawer.vue';
 import { useAppStore, useConfigStore } from '@/store';
 import { NavigationPermission } from '@/store/authzStore';
-import { Initiative, StorageKey } from '@/utils/enums/application';
+import { Initiative, RouteName, StorageKey } from '@/utils/enums/application';
 
 import type { CallbackFn, Config } from '@/types';
 
@@ -14,6 +14,7 @@ interface DrawerItem {
   icon?: string;
   label: string;
   route?: string;
+  params?: { initiative?: string };
   href?: string;
   func?: CallbackFn;
   public?: boolean;
@@ -114,6 +115,26 @@ describe('AppDrawer.vue', () => {
     const items = (wrapper.vm as any).items; // eslint-disable-line @typescript-eslint/no-explicit-any
     expect(items.length).toBeGreaterThan(0);
     expect(items.some((item: DrawerItem) => item.label === expectedLabel)).toBe(true);
+  });
+
+  it.each([
+    [Initiative.HOUSING, 'Housing', NavigationPermission.EXT_HOUSING],
+    [Initiative.ELECTRIFICATION, 'Electrification', NavigationPermission.EXT_ELECTRIFICATION],
+    [Initiative.GENERAL, 'General', NavigationPermission.EXT_GENERAL]
+  ])('links to the general enquiry form in the %s menu', async (initiative, menuLabel, access) => {
+    const wrapper = mount(AppDrawer, createMountOptions());
+    useAppStore().setInitiative(initiative);
+
+    await flushPromises();
+
+    const items: DrawerItem[] = (wrapper.vm as any).items; // eslint-disable-line @typescript-eslint/no-explicit-any
+    const menu = items.find((item) => item.label === menuLabel);
+    expect(menu?.items).toContainEqual({
+      label: 'Submit general enquiries',
+      route: RouteName.EXT_ENQUIRY_INTAKE,
+      params: { initiative: initiative.toLowerCase() },
+      access
+    });
   });
 
   it('includes help menu items in all initiatives', async () => {

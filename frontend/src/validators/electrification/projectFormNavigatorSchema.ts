@@ -9,6 +9,7 @@ import {
   createLocationDescriptionPanelSchema,
   createProjectAreasUpdatedSchema,
   createProjectDescriptionPanelSchema,
+  createRelatedEnquiriesPanelSchema,
   createSubmissionStatePanelSchema
 } from '@/validators/navigator';
 
@@ -29,6 +30,7 @@ export function createProjectFormNavigatorSchema({
     ...createProjectDescriptionPanelSchema({ t }),
     ...createAstNotesPanelSchema({ t }),
     ...createSubmissionStatePanelSchema({ initiative, t }),
+    ...createRelatedEnquiriesPanelSchema(),
     ...createAtsInfoPanelSchema({ initiative, t, codeList }),
     ...createProjectAreasUpdatedSchema({ initiative, t })
   });

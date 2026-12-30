@@ -148,6 +148,12 @@ watchEffect(() => {
             route: RouteName.EXT_INTAKE,
             params: initiativeParams(),
             access: NavigationPermission.EXT_ELECTRIFICATION
+          },
+          {
+            label: 'Submit general enquiries',
+            route: RouteName.EXT_ENQUIRY_INTAKE,
+            params: initiativeParams(),
+            access: NavigationPermission.EXT_ELECTRIFICATION
           }
         ],
         access: [NavigationPermission.EXT_ELECTRIFICATION]

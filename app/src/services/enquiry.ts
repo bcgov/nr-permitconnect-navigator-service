@@ -126,7 +126,7 @@ export const getEnquiryService = async (enquiryId: string): Promise<Enquiry> => 
 };
 
 /**
- * Gets a list of enquiries
+ * Gets a list of enquiries in the current initiative
  * @param currentAuthorization - Authorizations assigned to the current authorized user
  * @param currentContext - Context data of current request
  * @returns A Promise that resolves to an array of enquiries
@@ -139,7 +139,9 @@ export const listEnquiriesService = async (
 
   return await unitOfWork.execute(async ({ enquiry }) =>
     enquiry.findMany({
-      where: activityContactScope(scopeUserId),
+      where: {
+        AND: [{ activity: { initiative: { code: currentContext.initiative } } }, activityContactScope(scopeUserId)]
+      },
       include: {
         activity: {
           include: {
