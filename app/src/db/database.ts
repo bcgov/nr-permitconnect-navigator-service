@@ -63,7 +63,7 @@ export async function checkDatabaseHealth(): Promise<boolean> {
     log.debug('Database is healthy');
     return result[0]?.result === 1;
   } catch (error) {
-    log.error('Database is unhealthy', error);
+    log.error({ err: error }, 'Database is unhealthy');
     return false;
   }
 }

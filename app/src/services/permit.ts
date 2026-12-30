@@ -164,7 +164,7 @@ export const intakePermitService = async (
   const emailResults = await Promise.allSettled(emails.map((emailData) => email(emailData)));
   emailResults.forEach((emailResult) => {
     if (emailResult.status === 'rejected') {
-      log.warn('Failed to send permit intake notification ', emailResult.reason);
+      log.warn({ err: emailResult.reason }, 'Failed to send permit intake notification');
     }
   });
 
@@ -365,7 +365,7 @@ export const upsertPermitService = async (
   const results = await Promise.allSettled(emails.map((emailData) => email(emailData)));
   results.forEach((result) => {
     if (result.status === 'rejected') {
-      log.warn(`Failed to send permit update notification for permit ${data.permitId}`, result.reason);
+      log.warn({ err: result.reason }, `Failed to send permit update notification for permit ${data.permitId}`);
     }
   });
 

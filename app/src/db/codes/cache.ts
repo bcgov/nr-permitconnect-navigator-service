@@ -50,7 +50,7 @@ export async function refreshCodeCaches(): Promise<boolean> {
     log.debug('Codes cache refreshed');
     return true;
   } catch (error) {
-    log.error('Codes cache refresh failed', error);
+    log.error({ err: error }, 'Codes cache refresh failed');
     return false;
   }
 }

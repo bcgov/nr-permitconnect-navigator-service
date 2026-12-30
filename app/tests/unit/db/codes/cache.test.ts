@@ -76,7 +76,7 @@ describe('codeTable cache', () => {
       const result = await refreshCodeCaches();
 
       expect(result).toBe(false);
-      expect(mockLogger.error).toHaveBeenCalledWith('Codes cache refresh failed', expect.any(Error));
+      expect(mockLogger.error).toHaveBeenCalledWith({ err: expect.any(Error) }, 'Codes cache refresh failed');
     });
 
     it('should throw an error if an un-cached code table is accessed', () => {

@@ -180,16 +180,12 @@ export const fetchPeachRecords = async (
     else errors.push({ index: index, reason: result.reason });
   });
 
-  log.verbose('PEACH fetch summary', {
-    total: results.length,
-    fetched: records.length,
-    errored: errors.length
-  });
+  log.debug({ total: results.length, fetched: records.length, errored: errors.length }, 'PEACH fetch summary');
 
   if (errors.length) {
     for (const error of errors) {
       const { recordId, systemId } = systemRecordPermits[error.index];
-      log.warn('PEACH fetch call error:', { recordId, systemId, error: error.reason });
+      log.warn({ recordId, systemId, err: error.reason }, 'PEACH fetch call error');
     }
   }
 
@@ -285,7 +281,7 @@ export const validatePeachPermitTracking = async (permitTracking: PermitTracking
     if (!(error instanceof Problem) || error.status !== 404) throw error;
     const peachError = error.toObject().extra?.peachError;
     if (peachError?.asset_id && peachError?.system_id) {
-      log.warn('PEACH record not found; skipping PEACH validation', { permitId: permitTracking.permitId });
+      log.warn({ permitId: permitTracking.permitId }, 'PEACH record not found; skipping PEACH validation');
       return false;
     } else {
       throw error;
