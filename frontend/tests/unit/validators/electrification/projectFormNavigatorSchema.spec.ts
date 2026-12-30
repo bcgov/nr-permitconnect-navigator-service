@@ -28,6 +28,7 @@ const testForm = {
     queuePriority: 1,
     submissionType: SubmissionType.GUIDANCE
   },
+  relatedEnquiries: { csv: 'enquiry123' },
   atsInfo: { atsClientId: null, atsEnquiryId: null, businessArea: 'NOT_CHECKED' },
   projectAreasUpdated: { addedToAts: false }
 };

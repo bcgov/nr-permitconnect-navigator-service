@@ -33,8 +33,6 @@ const routes: RouteRecordRaw[] = [
           },
           {
             path: 'enquiry',
-            // Electrification has no standalone enquiries
-            beforeEnter: (to) => (to.params.initiative === 'electrification' ? { name: RouteName.NOT_FOUND } : true),
             meta: { breadcrumb: 'Enquiry Form' },
             children: [
               {

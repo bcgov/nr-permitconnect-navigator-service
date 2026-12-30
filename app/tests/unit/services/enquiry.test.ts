@@ -165,7 +165,7 @@ describe('enquiry service', () => {
   });
 
   describe('listEnquiriesService', () => {
-    it('lists enquiries unscoped when not scope:self', async () => {
+    it('lists all enquiries in the current initiative when not scope:self', async () => {
       const enquiries = [TEST_ENQUIRY_1];
       mockRepos.enquiry.findMany.mockResolvedValue(enquiries as never);
 
@@ -173,21 +173,28 @@ describe('enquiry service', () => {
 
       expect(mockRepos.enquiry.findMany).toHaveBeenCalledTimes(1);
       expect(mockRepos.enquiry.findMany).toHaveBeenCalledWith({
-        where: {},
+        where: { AND: [{ activity: { initiative: { code: Initiative.HOUSING } } }, {}] },
         include: { ...ENQUIRY_INCLUDE, user: true }
       });
       expect(result).toEqual(enquiries);
     });
 
-    it('scopes the query to the current user when scope:self', async () => {
-      mockRepos.enquiry.findMany.mockResolvedValue([] as never);
+    it.each([Initiative.ELECTRIFICATION, Initiative.GENERAL, Initiative.HOUSING])(
+      'scopes the query to the current user and the %s initiative when scope:self',
+      async (initiative) => {
+        mockRepos.enquiry.findMany.mockResolvedValue([] as never);
 
-      await listEnquiriesService(SCOPE_SELF, TEST_CURRENT_CONTEXT);
+        await listEnquiriesService(SCOPE_SELF, { ...TEST_CURRENT_CONTEXT, initiative });
 
-      expect(mockRepos.enquiry.findMany).toHaveBeenCalledWith(
-        expect.objectContaining({ where: activityContactScope(TEST_CURRENT_CONTEXT.userId) })
-      );
-    });
+        expect(mockRepos.enquiry.findMany).toHaveBeenCalledTimes(1);
+        expect(mockRepos.enquiry.findMany).toHaveBeenCalledWith({
+          where: {
+            AND: [{ activity: { initiative: { code: initiative } } }, activityContactScope(TEST_CURRENT_CONTEXT.userId)]
+          },
+          include: { ...ENQUIRY_INCLUDE, user: true }
+        });
+      }
+    );
   });
 
   describe('listRelatedEnquiriesService', () => {

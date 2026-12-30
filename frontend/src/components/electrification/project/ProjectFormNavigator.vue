@@ -14,6 +14,7 @@ import ElectrificationPanel from '@/components/form/panel/ElectrificationPanel.v
 import LocationDescriptionPanel from '@/components/form/panel/LocationDescriptionPanel.vue';
 import ProjectDescriptionPanel from '@/components/form/panel/ProjectDescriptionPanel.vue';
 import ProjectAreasUpdatedSection from '@/components/form/section/ProjectAreasUpdatedSection.vue';
+import RelatedEnquiriesSection from '@/components/form/section/RelatedEnquiriesSection.vue';
 import SubmissionStateSection from '@/components/form/section/SubmissionStateSection.vue';
 import { Button, Message, useConfirm, useToast } from '@/lib/primevue';
 import { atsService, electrificationProjectService, userService } from '@/services';
@@ -93,6 +94,7 @@ const initialFormValues: Ref<DeepPartial<FormSchemaType>> = ref({
   astNotes: {},
   submissionState: {},
   atsInfo: {},
+  relatedEnquiries: {},
   projectAreasUpdated: {}
 });
 const isFormReady: Ref<boolean> = ref(false);
@@ -161,6 +163,9 @@ async function initializeFormValues(project: ElectrificationProject): Promise<De
       atsClientId: project.atsClientId,
       atsEnquiryId: project.atsEnquiryId
     },
+
+    // Related enquiries
+    relatedEnquiries: { csv: project.relatedEnquiries },
 
     // Updates
     projectAreasUpdated: {
@@ -354,7 +359,9 @@ const onSubmit = async (formValues: GenericObject) => {
     };
 
     // Update project
-    const result = await electrificationProjectService.patchProject(payload);
+    // The API doesn't return related enquiries, so carry them over or the field goes blank after saving
+    const { relatedEnquiries } = project;
+    const result = { ...(await electrificationProjectService.patchProject(payload)), relatedEnquiries };
     projectStore.setProject(result);
 
     // Wait a tick for store to propagate
@@ -449,6 +456,7 @@ onMounted(async () => {
       </div>
       <div class="flex flex-col gap-y-9">
         <SubmissionStateSection />
+        <RelatedEnquiriesSection />
         <ATSInfo
           :ats-client-id="values.atsInfo.atsClientId"
           :ats-enquiry-id="values.atsInfo.atsEnquiryId"

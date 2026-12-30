@@ -25,7 +25,7 @@ import {
   RentalUnitsCard,
   FinanciallySupportedCard
 } from '@/components/form/common';
-import ProjectIntakeAssistance from '@/components/housing/project/ProjectIntakeAssistance.vue';
+import ProjectIntakeAssistance from '@/components/projectCommon/ProjectIntakeAssistance.vue';
 import { createProjectIntakeSchema } from '@/validators/housing/projectIntakeFormSchema';
 import { Button, Step, StepList, Stepper, StepPanel, StepPanels, useConfirm, useToast } from '@/lib/primevue';
 import { housingProjectService } from '@/services';

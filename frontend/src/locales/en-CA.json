@@ -1006,13 +1006,12 @@
     "assistanceMessage": "Assistance requested",
     "getAssistance": "Get assistance",
     "needAssistance": "Need assistance with the form?",
-    "needAssistanceMessage": "Are you unable to complete this form and need assistance? Please follow the instructions below. You will be contacted by a housing navigator.",
-    "instructions1": "Make sure the {primary} section under the {basic} tab is filled out.",
+    "needAssistanceMessage": "Are you unable to complete this form and need assistance? Please follow the instructions below. You will be contacted by a navigator.",
+    "instructions1": "Make sure the {primary} section is filled out.",
     "instructions2": "Try to fill out the form as much as you can.",
     "instructions3": "Click 'Get assistance' below to submit the form.",
     "labels": {
-      "primaryContact": "Primary Contact",
-      "basicInformation": "Basic Information"
+      "primaryContact": "Primary Contact"
     },
     "submit": {
       "header": "Please confirm assistance",

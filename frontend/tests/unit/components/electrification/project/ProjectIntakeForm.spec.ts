@@ -3,11 +3,18 @@ import { flushPromises } from '@vue/test-utils';
 import ContactCardIntakeForm from '@/components/form/common/ContactCardIntakeForm.vue';
 import RegisteredBusinessCard from '@/components/form/common/RegisteredBusinessCard.vue';
 import ProjectIntakeForm from '@/components/electrification/project/ProjectIntakeForm.vue';
+import ProjectIntakeAssistance from '@/components/projectCommon/ProjectIntakeAssistance.vue';
 import { electrificationProjectService } from '@/services';
 import { useFormStore } from '@/store';
 import { BasicResponse, RouteName, StorageKey } from '@/utils/enums/application';
 import { ElectrificationProjectType } from '@/utils/enums/codeEnums';
-import { ActivityContactRole, ContactPreference, FormType, ProjectRelationship } from '@/utils/enums/projectCommon';
+import {
+  ActivityContactRole,
+  ContactPreference,
+  FormState,
+  FormType,
+  ProjectRelationship
+} from '@/utils/enums/projectCommon';
 
 import { mockRouter, resetMockRouter } from '../../../../mockRouter';
 import { mountComponent } from '../../../../mountComponent';
@@ -103,11 +110,12 @@ const FormAutosaveStub = {
 const upsertDraftSpy = vi.spyOn(electrificationProjectService, 'upsertDraft');
 const submitDraftSpy = vi.spyOn(electrificationProjectService, 'submitDraft');
 
-function mountProjectIntakeForm(options: { props?: Record<string, unknown> } = {}) {
+function mountProjectIntakeForm(options: { props?: Record<string, unknown>; formState?: FormState } = {}) {
   const { wrapper } = mountComponent(ProjectIntakeForm, {
     props: options.props,
     piniaState: {
       contact: { contact: primaryContact },
+      form: { formType: FormType.NEW, formState: options.formState ?? FormState.UNLOCKED },
       code: {
         codes: { ElectrificationProjectType: [{ code: ElectrificationProjectType.IPP_SOLAR, display: 'IPP Solar' }] }
       }
@@ -119,6 +127,7 @@ function mountProjectIntakeForm(options: { props?: Record<string, unknown> } = {
       ValidationBanner: true,
       ContactCardIntakeForm: true,
       RegisteredBusinessCard: true,
+      ProjectIntakeAssistance: true,
       ProjectNameCard: true,
       ProjectTypeCard: true,
       BcHydroNumberCard: true,
@@ -165,6 +174,16 @@ describe('ProjectIntakeForm', () => {
       const { wrapper } = mountProjectIntakeForm();
 
       expect(wrapper.find('#form').exists()).toBe(true);
+    });
+
+    it.each([
+      { formState: FormState.UNLOCKED, offered: true },
+      { formState: FormState.LOCKED, offered: false }
+    ])('offers assistance only while the form is editable ($formState)', async ({ formState, offered }) => {
+      const { wrapper } = mountProjectIntakeForm({ formState });
+      await flushPromises();
+
+      expect(wrapper.findComponent(ProjectIntakeAssistance).exists()).toBe(offered);
     });
   });
 

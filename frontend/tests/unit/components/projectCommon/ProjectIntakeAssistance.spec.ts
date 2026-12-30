@@ -6,7 +6,7 @@ import { useForm } from 'vee-validate';
 import { mount, shallowMount } from '@vue/test-utils';
 
 import { default as i18n } from '@/i18n';
-import ProjectIntakeAssistance from '@/components/housing/project/ProjectIntakeAssistance.vue';
+import ProjectIntakeAssistance from '@/components/projectCommon/ProjectIntakeAssistance.vue';
 import { enquiryService } from '@/services';
 import { SubmissionType } from '@/utils/enums/projectCommon';
 

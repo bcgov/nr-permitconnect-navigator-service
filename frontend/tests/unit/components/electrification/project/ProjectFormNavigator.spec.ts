@@ -126,6 +126,7 @@ function mountProjectFormNavigator(options: { project?: ElectrificationProject; 
       LocationDescriptionPanel: true,
       AstNotesPanel: true,
       SubmissionStateSection: true,
+      RelatedEnquiriesSection: true,
       ProjectAreasUpdatedSection: true,
       FormNavigationGuard: true,
       CancelButton: true
@@ -193,6 +194,17 @@ describe('ProjectFormNavigator', () => {
       ).formRef.getValues();
       expect(values.electrification?.megawatts).toBe(2.5);
       expect(values.submissionState?.applicationStatus).toBeUndefined();
+    });
+
+    it('seeds the related enquiries from the project', async () => {
+      const { wrapper } = mountProjectFormNavigator({ project: { ...testProject, relatedEnquiries: 'enquiry123' } });
+      await flushPromises();
+
+      const values = (
+        wrapper.vm as unknown as { formRef: { getValues: () => DeepPartial<FormSchemaType> } }
+      ).formRef.getValues();
+      expect(wrapper.findComponent({ name: 'RelatedEnquiriesSection' }).exists()).toBe(true);
+      expect(values.relatedEnquiries?.csv).toBe('enquiry123');
     });
   });
 
@@ -290,6 +302,21 @@ describe('ProjectFormNavigator', () => {
       expect(createAtsClientSpy).not.toHaveBeenCalled();
       expect(createAtsEnquirySpy).not.toHaveBeenCalled();
       expect(patchProjectSpy).toHaveBeenCalled();
+    });
+
+    it('keeps the related enquiries after saving', async () => {
+      const { wrapper } = mountProjectFormNavigator({ project: { ...testProject, relatedEnquiries: 'enquiry123' } });
+      await flushPromises();
+
+      await submitForm(wrapper);
+
+      const values = (
+        wrapper.vm as unknown as { formRef: { getValues: () => DeepPartial<FormSchemaType> } }
+      ).formRef.getValues();
+      expect(patchProjectSpy).toHaveBeenCalledTimes(1);
+      expect(useProjectStore().setProject).toHaveBeenCalledTimes(1);
+      expect(useProjectStore().setProject).toHaveBeenCalledWith({ ...testProject, relatedEnquiries: 'enquiry123' });
+      expect(values.relatedEnquiries?.csv).toBe('enquiry123');
     });
   });
 

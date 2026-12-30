@@ -221,19 +221,17 @@ onBeforeMount(async () => {
         >
           {{ t('views.e.initiativeView.drafts') }}
         </router-link>
-        <span v-if="getInitiative !== Initiative.ELECTRIFICATION">
-          |
-          <router-link
-            :to="{
-              name: RouteName.EXT_INITIATIVE,
-              hash: '#enquiries'
-            }"
-            class="no-underline"
-            @keydown.space.prevent="router.push({ name: RouteName.EXT_INITIATIVE, hash: '#enquiries' })"
-          >
-            {{ t('views.e.initiativeView.generalEnquiries') }}
-          </router-link>
-        </span>
+        |
+        <router-link
+          :to="{
+            name: RouteName.EXT_INITIATIVE,
+            hash: '#enquiries'
+          }"
+          class="no-underline"
+          @keydown.space.prevent="router.push({ name: RouteName.EXT_INITIATIVE, hash: '#enquiries' })"
+        >
+          {{ t('views.e.initiativeView.generalEnquiries') }}
+        </router-link>
       </div>
       <!-- eslint-enable vue/multiline-html-element-content-newline -->
     </div>
@@ -370,10 +368,7 @@ onBeforeMount(async () => {
     <!--
       Enquiries
     -->
-    <div
-      v-if="getInitiative !== Initiative.ELECTRIFICATION"
-      class="w-full"
-    >
+    <div class="w-full">
       <div class="flex flex-row items-center w-full justify-between">
         <div class="flex items-center flex-row">
           <h2
