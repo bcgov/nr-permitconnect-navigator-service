@@ -5,8 +5,8 @@ import { useI18n } from 'vue-i18n';
 import ContactPage from '@/components/contact/ContactPage.vue';
 import { electrificationProjectService, generalProjectService, housingProjectService } from '@/services';
 import { useAppStore } from '@/store';
-import { Initiative, RouteName } from '@/utils/enums/application';
-import { contactRouteNameKey, enquiryRouteNameKey, projectRouteNameKey, projectServiceKey } from '@/utils/keys';
+import { Initiative } from '@/utils/enums/application';
+import { projectServiceKey } from '@/utils/keys';
 import { generalErrorHandler } from '@/utils/utils';
 
 import type { DraftableProjectService, Project } from '@/types';
@@ -18,31 +18,19 @@ const { contactId } = defineProps<{
 
 // Interfaces
 interface InitiativeState {
-  enquiryRouteName: RouteName;
-  initiativeContactRouteName: RouteName;
-  projectRouteName: RouteName;
   projectService: DraftableProjectService<Project, unknown>;
 }
 
 // Constants
 const ELECTRIFICATION_INITIATIVE_STATE: InitiativeState = {
-  enquiryRouteName: RouteName.INT_ELECTRIFICATION_ENQUIRY,
-  initiativeContactRouteName: RouteName.INT_ELECTRIFICATION_CONTACT_PAGE,
-  projectRouteName: RouteName.INT_ELECTRIFICATION_PROJECT,
   projectService: electrificationProjectService
 };
 
 const GENERAL_INITIATIVE_STATE: InitiativeState = {
-  enquiryRouteName: RouteName.INT_GENERAL_ENQUIRY,
-  initiativeContactRouteName: RouteName.INT_GENERAL_CONTACT_PAGE,
-  projectRouteName: RouteName.INT_GENERAL_PROJECT,
   projectService: generalProjectService
 };
 
 const HOUSING_INITIATIVE_STATE: InitiativeState = {
-  enquiryRouteName: RouteName.INT_HOUSING_ENQUIRY,
-  initiativeContactRouteName: RouteName.INT_HOUSING_CONTACT_PAGE,
-  projectRouteName: RouteName.INT_HOUSING_PROJECT,
   projectService: housingProjectService
 };
 
@@ -53,13 +41,7 @@ const { t } = useI18n();
 const initiativeState: Ref<InitiativeState> = ref(HOUSING_INITIATIVE_STATE);
 
 // Providers
-const provideEnquiryRouteName = computed(() => initiativeState.value.enquiryRouteName);
-const provideContactInitiativeRouteName = computed(() => initiativeState.value.initiativeContactRouteName);
-const provideProjectRouteName = computed(() => initiativeState.value.projectRouteName);
 const provideProjectService = computed(() => initiativeState.value.projectService);
-provide(enquiryRouteNameKey, provideEnquiryRouteName);
-provide(contactRouteNameKey, provideContactInitiativeRouteName);
-provide(projectRouteNameKey, provideProjectRouteName);
 provide(projectServiceKey, provideProjectService);
 
 onBeforeMount(async () => {

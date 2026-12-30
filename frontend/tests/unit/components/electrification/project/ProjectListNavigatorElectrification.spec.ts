@@ -6,7 +6,7 @@ import ProjectListNavigatorElectrification from '@/components/electrification/pr
 import { Column } from '@/lib/primevue';
 import { Action, Initiative, Resource, RouteName } from '@/utils/enums/application';
 import { ElectrificationProjectType } from '@/utils/enums/codeEnums';
-import { projectRouteNameKey, resourceKey } from '@/utils/keys';
+import { resourceKey } from '@/utils/keys';
 
 import { mountComponent } from '../../../../mountComponent';
 
@@ -52,7 +52,6 @@ function mountProjectListNavigatorElectrification(
       }
     },
     provide: {
-      [projectRouteNameKey as symbol]: ref(RouteName.INT_ELECTRIFICATION_PROJECT),
       [resourceKey as symbol]: ref(Resource.ELECTRIFICATION_PROJECT),
       // Mounted without a real `<DataTable>` ancestor (see `renderColumnBody`
       // above), so `<Column>`'s own `inject: ['$columns']` would otherwise
@@ -127,7 +126,7 @@ describe('ProjectListNavigatorElectrification', () => {
 
       expect(cell.find('[data-projectName]').text()).toBe(testProject.projectName);
       expect(cell.findComponent(RouterLinkStub).props('to')).toEqual({
-        name: RouteName.INT_ELECTRIFICATION_PROJECT,
+        name: RouteName.INT_PROJECT,
         params: { projectId: testProject.projectId }
       });
     });
@@ -146,7 +145,7 @@ describe('ProjectListNavigatorElectrification', () => {
 
       expect(cell.findComponent(RouterLinkStub).exists()).toBe(true);
       expect(cell.findComponent(RouterLinkStub).props('to')).toEqual({
-        name: RouteName.INT_ELECTRIFICATION_PROJECT,
+        name: RouteName.INT_PROJECT,
         params: { projectId: testProject.projectId }
       });
     });

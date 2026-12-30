@@ -139,7 +139,7 @@ describe('PermitAddView', () => {
 
       expect(mockToastError).toHaveBeenCalled();
       expect(mockRouter.replace).toHaveBeenCalledWith({
-        name: RouteName.EXT_HOUSING_PROJECT,
+        name: RouteName.EXT_PROJECT,
         params: { projectId: testProject.projectId }
       });
       expect(useFormStore().setFormState).not.toHaveBeenCalled();
@@ -171,7 +171,7 @@ describe('PermitAddView', () => {
       ]);
       expect(mockToastSuccess).toHaveBeenCalled();
       expect(mockRouter.push).toHaveBeenCalledWith({
-        name: RouteName.EXT_HOUSING_PROJECT,
+        name: RouteName.EXT_PROJECT,
         params: { projectId: testProject.projectId }
       });
     });
@@ -202,7 +202,7 @@ describe('PermitAddView', () => {
       await wrapper.findComponent(CancelButton).vm.$emit('clicked');
 
       expect(mockRouter.push).toHaveBeenCalledWith({
-        name: RouteName.EXT_HOUSING_PROJECT,
+        name: RouteName.EXT_PROJECT,
         params: { projectId: testProject.projectId }
       });
     });

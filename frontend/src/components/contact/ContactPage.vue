@@ -9,8 +9,8 @@ import ContactHistoryList from '@/components/contact/ContactHistoryList.vue';
 import { Button, Card, Message, Tab, Tabs, TabList, TabPanel, TabPanels, useConfirm, useToast } from '@/lib/primevue';
 import { contactService, enquiryService, userService } from '@/services';
 import { MAX_SEARCH_TAKE } from '@/utils/constants/application';
-import { IdentityProviderKind } from '@/utils/enums/application';
-import { contactRouteNameKey, projectServiceKey } from '@/utils/keys';
+import { IdentityProviderKind, RouteName } from '@/utils/enums/application';
+import { projectServiceKey } from '@/utils/keys';
 import { findIdpConfig, getBatches } from '@/utils/utils';
 
 import type { Ref } from 'vue';
@@ -22,7 +22,6 @@ const { contactId } = defineProps<{
 }>();
 
 // Injections
-const contactInitiativeRoute = inject(contactRouteNameKey);
 const projectService = inject<Ref<ProjectService<Project>>>(projectServiceKey);
 
 // Composables
@@ -73,7 +72,7 @@ function onDelete() {
           toast.error(t('contactsProponentsList.deleteContactFailed'), String(e.message));
       }
       router.push({
-        name: contactInitiativeRoute?.value
+        name: RouteName.INT_CONTACT
       });
     }
   });

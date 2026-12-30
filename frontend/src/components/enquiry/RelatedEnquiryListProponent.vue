@@ -7,9 +7,10 @@ import { Spinner } from '@/components/layout';
 import { Column, DataTable, useToast } from '@/lib/primevue';
 import { contactService } from '@/services';
 import { useAuthZStore } from '@/store/authzStore';
+import { RouteName } from '@/utils/enums/application';
 import { EnquirySubmittedMethod } from '@/utils/enums/projectCommon';
 import { formatDate } from '@/utils/formatters';
-import { enquiryRouteNameKey, navigationPermissionKey } from '@/utils/keys';
+import { navigationPermissionKey } from '@/utils/keys';
 
 import type { Ref } from 'vue';
 import type { RouteLocationRaw } from 'vue-router';
@@ -27,7 +28,6 @@ const {
 }>();
 
 // Injections
-const enquiryRouteName = inject(enquiryRouteNameKey);
 const navigationPermission = inject(navigationPermissionKey);
 
 // Composables
@@ -47,12 +47,12 @@ function getRouteToObject(data: Enquiry) {
   let toObject: RouteLocationRaw;
   if (enquiries?.[0]?.relatedActivityId) {
     toObject = {
-      name: enquiryRouteName?.value,
+      name: RouteName.EXT_PROJECT_RELATED_ENQUIRY,
       params: { enquiryId: data.enquiryId, projectId }
     };
   } else {
     toObject = {
-      name: enquiryRouteName?.value,
+      name: RouteName.EXT_PROJECT_RELATED_ENQUIRY,
       params: { enquiryId: data.enquiryId }
     };
   }

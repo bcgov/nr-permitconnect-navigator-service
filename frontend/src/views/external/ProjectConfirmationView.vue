@@ -20,9 +20,7 @@ const { projectId } = defineProps<{
 // Interfaces
 interface InitiativeState {
   backTo: string;
-  initiativeRouteName: RouteName;
   message: string;
-  projectRouteName: RouteName;
   projectService: ProjectService<Project>;
 }
 
@@ -32,31 +30,25 @@ const { t } = useI18n();
 // Constants
 const ELECTRIFICATION_INITIATIVE_STATE: InitiativeState = {
   backTo: t('views.e.projectConfirmationView.electrification.backTo'),
-  initiativeRouteName: RouteName.EXT_ELECTRIFICATION,
   message: t('views.e.projectConfirmationView.message', {
     navigator: t('views.e.projectConfirmationView.navigator.electrification')
   }),
-  projectRouteName: RouteName.EXT_ELECTRIFICATION_PROJECT,
   projectService: electrificationProjectService
 };
 
 const GENERAL_INITIATIVE_STATE: InitiativeState = {
   backTo: t('views.e.projectConfirmationView.general.backTo'),
-  initiativeRouteName: RouteName.EXT_GENERAL,
   message: t('views.e.projectConfirmationView.message', {
     navigator: t('views.e.projectConfirmationView.navigator.general')
   }),
-  projectRouteName: RouteName.EXT_GENERAL_PROJECT,
   projectService: generalProjectService
 };
 
 const HOUSING_INITIATIVE_STATE: InitiativeState = {
   backTo: t('views.e.projectConfirmationView.housing.backTo'),
-  initiativeRouteName: RouteName.EXT_HOUSING,
   message: t('views.e.projectConfirmationView.message', {
     navigator: t('views.e.projectConfirmationView.navigator.housing')
   }),
-  projectRouteName: RouteName.EXT_HOUSING_PROJECT,
   projectService: housingProjectService
 };
 
@@ -103,7 +95,7 @@ onBeforeMount(async () => {
     <h3 class="inline-block my-7 mr-2">{{ t('views.e.projectConfirmationView.projectId') }}</h3>
     <router-link
       :to="{
-        name: initiativeState.projectRouteName,
+        name: RouteName.EXT_PROJECT,
         params: { projectId: projectId }
       }"
     >
@@ -113,7 +105,7 @@ onBeforeMount(async () => {
       {{ initiativeState.message }}
     </div>
     <div class="mt-6">
-      <router-link :to="{ name: initiativeState.initiativeRouteName }">
+      <router-link :to="{ name: RouteName.EXT_INITIATIVE }">
         {{ initiativeState.backTo }}
       </router-link>
     </div>

@@ -4,8 +4,7 @@ import { ref, watchEffect } from 'vue';
 
 import { Column, DataTable, ToggleSwitch } from '@/lib/primevue';
 import { useAppStore, useAuthNStore } from '@/store';
-import { BRING_FORWARD_ROUTE_MAP } from '@/utils/constants/application';
-import { Initiative } from '@/utils/enums/application';
+import { Initiative, RouteName } from '@/utils/enums/application';
 import { NoteType } from '@/utils/enums/projectCommon';
 import { formatDate } from '@/utils/formatters';
 
@@ -37,10 +36,8 @@ function getBfRouteName(bf: BringForward) {
     return undefined;
   }
 
-  const routes = BRING_FORWARD_ROUTE_MAP[initiative];
-
-  if (bf.projectId) return routes.project;
-  if (bf.enquiryId) return routes.enquiry;
+  if (bf.projectId) return RouteName.INT_PROJECT_NOTE;
+  if (bf.enquiryId) return RouteName.INT_ENQUIRY_NOTE;
 
   return undefined;
 }

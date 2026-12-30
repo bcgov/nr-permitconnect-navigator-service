@@ -11,7 +11,7 @@ import { mountComponent } from '../../../mountComponent';
 import { mockRouter, resetMockRouter } from '../../../mockRouter';
 
 import type { Note, NoteHistory, User } from '@/types';
-import { enquiryRouteNameKey, projectEnquiryRouteNameKey, projectRouteNameKey, resourceKey } from '@/utils/keys';
+import { resourceKey } from '@/utils/keys';
 
 // Mocks
 
@@ -28,6 +28,7 @@ vi.mock('vue-i18n', () => ({
 }));
 
 vi.mock('vue-router', () => ({
+  useRoute: () => ({ params: {} }),
   useRouter: () => mockRouter
 }));
 
@@ -83,9 +84,6 @@ function mountNoteForm(options: { noteHistory?: NoteHistory; editable?: boolean 
       project: { project: { activityId: 'ACT1' } }
     },
     provide: {
-      [projectRouteNameKey]: ref('project-route-name'),
-      [enquiryRouteNameKey]: ref('enquiry-route-name'),
-      [projectEnquiryRouteNameKey]: ref('project-enquiry-route-name'),
       [resourceKey]: ref('resource-key')
     }
   });

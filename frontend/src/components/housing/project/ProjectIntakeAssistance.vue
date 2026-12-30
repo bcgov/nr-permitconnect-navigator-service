@@ -61,7 +61,7 @@ async function onAssistanceRequest() {
 
     const response = await enquiryService.createEnquiry(enquiryData);
     router.push({
-      name: RouteName.EXT_HOUSING_ENQUIRY_CONFIRMATION,
+      name: RouteName.EXT_ENQUIRY_CONFIRMATION,
       params: {
         enquiryId: response.enquiryId
       }

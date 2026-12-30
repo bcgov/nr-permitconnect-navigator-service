@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { isAxiosError } from 'axios';
-import { computed, inject, ref } from 'vue';
+import { computed, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { useRoute, useRouter } from 'vue-router';
 
@@ -24,10 +24,9 @@ import {
   CONTACT_PREFERENCE_LIST,
   PROJECT_RELATIONSHIP_LIST
 } from '@/utils/constants/projectCommon';
-import { Action, Resource } from '@/utils/enums/application';
+import { Action, Resource, RouteName } from '@/utils/enums/application';
 import { ApplicationStatus } from '@/utils/enums/projectCommon';
 import { formatDate } from '@/utils/formatters';
-import { enquiryRouteNameKey } from '@/utils/keys';
 import { isOneOf, toNumber } from '@/utils/utils';
 
 import type { Ref } from 'vue';
@@ -43,9 +42,6 @@ interface FilterOption {
 const { enquiries } = defineProps<{
   enquiries: Enquiry[] | undefined;
 }>();
-
-// Injections
-const enquiryRouteName = inject(enquiryRouteNameKey);
 
 // Composables
 const { t } = useI18n();
@@ -132,7 +128,7 @@ function handleCreateNewActivity() {
         });
         if (response?.activityId) {
           router.push({
-            name: enquiryRouteName?.value,
+            name: RouteName.INT_ENQUIRY,
             params: { enquiryId: response.enquiryId }
           });
         }
@@ -276,7 +272,7 @@ function updateQueryParams() {
         <div :data-activityId="data.activityId">
           <router-link
             :to="{
-              name: enquiryRouteName,
+              name: RouteName.INT_ENQUIRY,
               params: { enquiryId: data.enquiryId }
             }"
           >

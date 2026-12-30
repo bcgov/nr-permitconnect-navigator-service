@@ -166,9 +166,9 @@ describe('ProjectView.vue', () => {
     {
       initiative: Initiative.ELECTRIFICATION,
       service: electrificationProjectService,
-      initiativeRouteName: RouteName.EXT_ELECTRIFICATION
+      initiativeRouteName: RouteName.EXT_INITIATIVE
     },
-    { initiative: Initiative.HOUSING, service: housingProjectService, initiativeRouteName: RouteName.EXT_HOUSING }
+    { initiative: Initiative.HOUSING, service: housingProjectService, initiativeRouteName: RouteName.EXT_INITIATIVE }
   ])('reroutes to correct route if project fails to load', async (value) => {
     vi.mocked(value.service.getProject).mockRejectedValueOnce(new Error('BOOM'));
 

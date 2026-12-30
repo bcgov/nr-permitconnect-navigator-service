@@ -4,8 +4,9 @@ import { useI18n } from 'vue-i18n';
 
 import { Spinner } from '@/components/layout';
 import { Button, Column, DataTable, useConfirm, useToast } from '@/lib/primevue';
+import { RouteName } from '@/utils/enums/application';
 import { formatDate } from '@/utils/formatters';
-import { draftableProjectServiceKey, projectIntakeRouteNameKey } from '@/utils/keys';
+import { draftableProjectServiceKey } from '@/utils/keys';
 
 import type { Ref } from 'vue';
 import type { Draft, Project } from '@/types';
@@ -17,7 +18,6 @@ const { loading, drafts } = defineProps<{
 }>();
 
 // Injections
-const projectIntakeRoute = inject(projectIntakeRouteNameKey);
 const projectService = inject(draftableProjectServiceKey);
 
 // Emit
@@ -90,7 +90,7 @@ function onDelete(draftId: string) {
         <div :data-draftId="data.draftId">
           <router-link
             :to="{
-              name: projectIntakeRoute,
+              name: RouteName.EXT_INTAKE,
               params: { draftId: data.draftId }
             }"
           >

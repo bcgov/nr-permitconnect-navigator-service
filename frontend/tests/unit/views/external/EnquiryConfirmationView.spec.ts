@@ -73,7 +73,7 @@ describe('EnquiryConfirmationView.vue', () => {
         navigator: t('views.e.enquiryConfirmationView.navigator.electrification')
       }),
       backTo: t('views.e.enquiryConfirmationView.electrification.backTo'),
-      routeName: RouteName.EXT_ELECTRIFICATION
+      routeName: RouteName.EXT_INITIATIVE
     },
     {
       initiative: Initiative.HOUSING,
@@ -81,7 +81,7 @@ describe('EnquiryConfirmationView.vue', () => {
         navigator: t('views.e.enquiryConfirmationView.navigator.housing')
       }),
       backTo: t('views.e.enquiryConfirmationView.housing.backTo'),
-      routeName: RouteName.EXT_HOUSING
+      routeName: RouteName.EXT_INITIATIVE
     }
   ])('sets the correct content for $initiative', async (value) => {
     const wrapper = shallowMount(EnquiryConfirmationView, wrapperSettings(value.initiative));

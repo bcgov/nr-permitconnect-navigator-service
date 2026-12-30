@@ -13,8 +13,6 @@ import {
 import type { Enquiry, HousingProject } from '@/types';
 import { BasicResponse } from '@/utils/enums/application';
 import { NumResidentialUnits } from '@/utils/enums/housing';
-import { enquiryRouteNameKey, projectRouteNameKey } from '@/utils/keys';
-import { ref } from 'vue';
 import { testEnquiryDefaults, testHousingProjectDefaults } from '../../../fixtures';
 
 vi.mock('vue-i18n', () => ({
@@ -115,10 +113,6 @@ const wrapperSettings = (loading = false, contactsHistory = testHistory, assigne
         }),
       PrimeVue
     ],
-    provide: {
-      [projectRouteNameKey as symbol]: ref('project-route-name'),
-      [enquiryRouteNameKey as symbol]: ref('enquiry-route-name')
-    },
     stubs: ['Spinner', 'DataTable', 'Column', 'router-link']
   }
 });

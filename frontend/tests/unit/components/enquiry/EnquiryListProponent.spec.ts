@@ -9,7 +9,7 @@ import { enquiryService } from '@/services';
 import { ApplicationStatus, EnquirySubmittedMethod, SubmissionType } from '@/utils/enums/projectCommon';
 
 import type { Enquiry } from '@/types';
-import { enquiryRouteNameKey, navigationPermissionKey } from '@/utils/keys';
+import { navigationPermissionKey } from '@/utils/keys';
 import { ref } from 'vue';
 import { testEnquiryDefaults } from '../../../fixtures';
 
@@ -73,7 +73,6 @@ const wrapperSettings = (testEnquiriesProp = testEnquiries, loading = false) => 
       ToastService
     ],
     provide: {
-      [enquiryRouteNameKey as symbol]: ref('route-name'),
       [navigationPermissionKey as symbol]: ref('permission')
     },
     stubs: ['font-awesome-icon', 'router-link']

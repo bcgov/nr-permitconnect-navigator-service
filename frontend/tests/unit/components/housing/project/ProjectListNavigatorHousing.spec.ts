@@ -5,7 +5,7 @@ import { mount, RouterLinkStub } from '@vue/test-utils';
 import ProjectListNavigatorHousing from '@/components/housing/project/ProjectListNavigatorHousing.vue';
 import { Column } from '@/lib/primevue';
 import { Action, BasicResponse, Initiative, Resource, RouteName } from '@/utils/enums/application';
-import { projectRouteNameKey, resourceKey } from '@/utils/keys';
+import { resourceKey } from '@/utils/keys';
 
 import { mountComponent } from '../../../../mountComponent';
 
@@ -49,7 +49,6 @@ function mountProjectListNavigatorHousing(
       authz: { permissions }
     },
     provide: {
-      [projectRouteNameKey as symbol]: ref(RouteName.INT_HOUSING_PROJECT),
       [resourceKey as symbol]: ref(Resource.HOUSING_PROJECT),
       // Mounted without a real `<DataTable>` ancestor (see `renderColumnBody`
       // above), so `<Column>`'s own `inject: ['$columns']` would otherwise
@@ -127,7 +126,7 @@ describe('ProjectListNavigatorHousing', () => {
 
       expect(cell.find('[data-projectName]').text()).toBe(testProject.projectName);
       expect(cell.findComponent(RouterLinkStub).props('to')).toEqual({
-        name: RouteName.INT_HOUSING_PROJECT,
+        name: RouteName.INT_PROJECT,
         params: { projectId: testProject.projectId }
       });
     });
@@ -146,7 +145,7 @@ describe('ProjectListNavigatorHousing', () => {
 
       expect(cell.findComponent(RouterLinkStub).exists()).toBe(true);
       expect(cell.findComponent(RouterLinkStub).props('to')).toEqual({
-        name: RouteName.INT_HOUSING_PROJECT,
+        name: RouteName.INT_PROJECT,
         params: { projectId: testProject.projectId }
       });
     });

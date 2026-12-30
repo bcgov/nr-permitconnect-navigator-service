@@ -3,7 +3,7 @@ import { useI18n } from 'vue-i18n';
 import { useRouter } from 'vue-router';
 
 import { Button, useToast } from '@/lib/primevue';
-import { RouteName } from '@/utils/enums/application';
+import { Initiative, RouteName } from '@/utils/enums/application';
 import { useAuthNStore, useAuthZStore } from '@/store';
 import { NavigationPermission } from '@/store/authzStore';
 
@@ -17,41 +17,19 @@ const authNStore = useAuthNStore();
 const authZStore = useAuthZStore();
 
 // Actions
-const toElectrification = (): void => {
-  if (authNStore.getIsAuthenticated) {
-    if (authZStore.canNavigate(NavigationPermission.INT_ELECTRIFICATION))
-      router.push({ name: RouteName.INT_ELECTRIFICATION });
-    else if (authZStore.canNavigate(NavigationPermission.EXT_ELECTRIFICATION))
-      router.push({ name: RouteName.EXT_ELECTRIFICATION });
-    else {
-      toast.warn(t('views.homeView.cantNavigate'));
-    }
-  } else {
-    router.push({ name: RouteName.EXT_ELECTRIFICATION });
-  }
-};
+const toInitiative = (initiative: Initiative): void => {
+  const params = { initiative: initiative.toLowerCase() };
+  const canNavigate = (zone: 'ext' | 'int') =>
+    authZStore.canNavigate(`${zone}_${params.initiative}` as NavigationPermission);
 
-const toGeneral = (): void => {
-  if (authNStore.getIsAuthenticated) {
-    if (authZStore.canNavigate(NavigationPermission.INT_GENERAL)) router.push({ name: RouteName.INT_GENERAL });
-    else if (authZStore.canNavigate(NavigationPermission.EXT_GENERAL)) router.push({ name: RouteName.EXT_GENERAL });
-    else {
-      toast.warn(t('views.homeView.cantNavigate'));
-    }
+  if (!authNStore.getIsAuthenticated) {
+    router.push({ name: RouteName.EXT_INITIATIVE, params });
+  } else if (canNavigate('int')) {
+    router.push({ name: RouteName.INT_INITIATIVE, params });
+  } else if (canNavigate('ext')) {
+    router.push({ name: RouteName.EXT_INITIATIVE, params });
   } else {
-    router.push({ name: RouteName.EXT_GENERAL });
-  }
-};
-
-const toHousing = (): void => {
-  if (authNStore.getIsAuthenticated) {
-    if (authZStore.canNavigate(NavigationPermission.INT_HOUSING)) router.push({ name: RouteName.INT_HOUSING });
-    else if (authZStore.canNavigate(NavigationPermission.EXT_HOUSING)) router.push({ name: RouteName.EXT_HOUSING });
-    else {
-      toast.warn(t('views.homeView.cantNavigate'));
-    }
-  } else {
-    router.push({ name: RouteName.EXT_HOUSING });
+    toast.warn(t('views.homeView.cantNavigate'));
   }
 };
 </script>
@@ -68,7 +46,7 @@ const toHousing = (): void => {
         <div class="mb-4 space-x-4">
           <Button
             :aria-label="t('views.homeView.housing')"
-            @click="toHousing"
+            @click="toInitiative(Initiative.HOUSING)"
           >
             <img
               class="mr-4"
@@ -80,7 +58,7 @@ const toHousing = (): void => {
           </Button>
           <Button
             :aria-label="t('views.homeView.electrification')"
-            @click="toElectrification"
+            @click="toInitiative(Initiative.ELECTRIFICATION)"
           >
             <img
               class="mr-4"
@@ -94,7 +72,7 @@ const toHousing = (): void => {
         <div class="space-x-4">
           <Button
             v-if="authNStore.getIsAuthenticated && authZStore.canNavigate(NavigationPermission.INT_GENERAL)"
-            @click="toGeneral"
+            @click="toInitiative(Initiative.GENERAL)"
           >
             <img
               class="mr-4"

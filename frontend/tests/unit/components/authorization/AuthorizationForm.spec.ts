@@ -7,9 +7,10 @@ import Tooltip from 'primevue/tooltip';
 import AuthorizationForm from '@/components/authorization/AuthorizationForm.vue';
 import { useConfirm, useToast } from '@/lib/primevue';
 import { peachService, permitService, sourceSystemKindService, userService } from '@/services';
+import { RouteName } from '@/utils/enums/application';
 import { PermitStage, PermitState } from '@/utils/enums/codeEnums';
 import { PermitNeeded } from '@/utils/enums/permit';
-import { projectRouteNameKey, projectServiceKey } from '@/utils/keys';
+import { projectServiceKey } from '@/utils/keys';
 
 import type { GetPeachSummaryResponse, Permit, PermitTracking, PermitType, SourceSystemKind, User } from '@/types';
 import { ref } from 'vue';
@@ -115,7 +116,6 @@ const wrapperSettings = (props = {}, isPeachEnabled = true) => ({
       PrimeVue
     ],
     provide: {
-      [projectRouteNameKey as symbol]: ref('housing-project'),
       [projectServiceKey as symbol]: ref({ foo: vi.fn() })
     },
     stubs: {
@@ -200,7 +200,7 @@ describe('AuthorizationForm.vue', () => {
         })
       );
       expect(mockToastSuccess).toHaveBeenCalledWith('authorization.authorizationForm.permitSaved');
-      expect(mockRouterPush).toHaveBeenCalledWith(expect.objectContaining({ name: 'housing-project' }));
+      expect(mockRouterPush).toHaveBeenCalledWith(expect.objectContaining({ name: RouteName.INT_PROJECT }));
     });
 
     it('interacts with PEACH service when saving an integrated authorization', async () => {
@@ -283,7 +283,7 @@ describe('AuthorizationForm.vue', () => {
       expect(mockConfirmRequire).toHaveBeenCalled();
       expect(permitService.deletePermit).toHaveBeenCalledWith({ permitId: 'permit-123' });
       expect(mockToastSuccess).toHaveBeenCalledWith('authorization.authorizationForm.authDeleted');
-      expect(mockRouterPush).toHaveBeenCalledWith(expect.objectContaining({ name: 'housing-project' }));
+      expect(mockRouterPush).toHaveBeenCalledWith(expect.objectContaining({ name: RouteName.INT_PROJECT }));
     });
 
     it('handles delete API failure gracefully', async () => {

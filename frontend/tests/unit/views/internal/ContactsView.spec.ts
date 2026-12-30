@@ -7,7 +7,7 @@ import { default as i18n } from '@/i18n';
 import ViewHeader from '@/components/common/ViewHeader.vue';
 import ContactsProponentsList from '@/components/contact/ContactsProponentsList.vue';
 import { contactService } from '@/services';
-import { Initiative, RouteName } from '@/utils/enums/application';
+import { Initiative } from '@/utils/enums/application';
 import ContactsView from '@/views/internal/ContactsView.vue';
 import { PRIMEVUE_STUBS, t } from '../../../helpers';
 
@@ -79,23 +79,6 @@ describe('ContactsView.vue', () => {
   it('does not render tabs while loading', async () => {
     const wrapper = shallowMount(ContactsView, wrapperSettings());
     expect(wrapper.findComponent(ContactsProponentsList).exists()).toBe(false);
-  });
-
-  it.each([
-    { initiative: Initiative.ELECTRIFICATION, route: RouteName.INT_ELECTRIFICATION_CONTACT_PAGE },
-    { initiative: Initiative.HOUSING, route: RouteName.INT_HOUSING_CONTACT_PAGE }
-  ])('sets the correct initiative: $initiative', (value) => {
-    const wrapper = shallowMount(ContactsView, wrapperSettings(value.initiative));
-    // No other way to test this without casting
-    const vm = wrapper.vm as any; // eslint-disable-line @typescript-eslint/no-explicit-any
-    expect(vm.initiativeState.contactRouteName).toBe(value.route);
-  });
-
-  it('throws error if unknown initiative', async () => {
-    shallowMount(ContactsView, wrapperSettings(Initiative.PCNS));
-    await flushPromises();
-
-    expect(toastErrorMock).toHaveBeenCalledWith(t('views.initiativeStateError'), undefined, undefined);
   });
 
   it('catches API errors and calls toast', async () => {

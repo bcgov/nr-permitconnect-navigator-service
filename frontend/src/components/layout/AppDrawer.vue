@@ -19,13 +19,15 @@ import { HOUSING_ASSISTANCE } from '@/utils/constants/housing';
 import { Initiative, RouteName } from '@/utils/enums/application';
 
 import type { ComputedRef, Ref } from 'vue';
+import type { RouteParamsRaw } from 'vue-router';
 import type { CallbackFn } from '@/types';
 
 // Types
 interface DrawerItem {
   icon?: string;
   label: string;
-  route?: string;
+  route?: RouteName;
+  params?: RouteParamsRaw;
   href?: string;
   func?: CallbackFn;
   public?: boolean;
@@ -72,34 +74,41 @@ const permittedItems: ComputedRef<DrawerItem[]> = computed(() =>
     }))
 );
 
-const getSubmissionsItem = (route: RouteName, access: NavigationPermission): DrawerItem => ({
+// Drawer links are used from pages outside the initiative tree, so the param can't be inherited
+const initiativeParams = (): RouteParamsRaw => ({ initiative: appStore.getInitiative.toLowerCase() });
+
+const getSubmissionsItem = (access: NavigationPermission): DrawerItem => ({
   icon: submissions,
   label: 'Submissions',
-  route,
+  route: RouteName.INT_INITIATIVE,
+  params: initiativeParams(),
   access
 });
 
-const getContactsItem = (route: RouteName): DrawerItem => ({
+const getContactsItem = (): DrawerItem => ({
   icon: contacts,
   label: 'Contacts',
-  route,
+  route: RouteName.INT_CONTACT,
+  params: initiativeParams(),
   access: NavigationPermission.INT_CONTACT
 });
 
-const getUserManagementItem = (route: RouteName): DrawerItem => ({
+const getUserManagementItem = (): DrawerItem => ({
   icon: userManagement,
   label: 'User Management',
-  route,
+  route: RouteName.INT_USER_MANAGEMENT,
+  params: initiativeParams(),
   access: NavigationPermission.INT_USER_MANAGEMENT
 });
 
-const getHelpItem = (permission: NavigationPermission, userGuideRoute?: RouteName): DrawerItem => {
+const getHelpItem = (permission: NavigationPermission, hasUserGuide = false): DrawerItem => {
   const helpItems: DrawerItem[] = [];
 
-  if (userGuideRoute) {
+  if (hasUserGuide) {
     helpItems.push({
       label: 'User Guide',
-      route: userGuideRoute,
+      route: RouteName.EXT_GUIDE,
+      params: initiativeParams(),
       access: [permission]
     });
   }
@@ -136,15 +145,16 @@ watchEffect(() => {
         items: [
           {
             label: 'Submit an electrification project',
-            route: RouteName.EXT_ELECTRIFICATION_INTAKE,
+            route: RouteName.EXT_INTAKE,
+            params: initiativeParams(),
             access: NavigationPermission.EXT_ELECTRIFICATION
           }
         ],
         access: [NavigationPermission.EXT_ELECTRIFICATION]
       },
-      getSubmissionsItem(RouteName.INT_ELECTRIFICATION, NavigationPermission.INT_ELECTRIFICATION),
-      getContactsItem(RouteName.INT_ELECTRIFICATION_CONTACT),
-      getUserManagementItem(RouteName.INT_ELECTRIFICATION_USER_MANAGEMENT),
+      getSubmissionsItem(NavigationPermission.INT_ELECTRIFICATION),
+      getContactsItem(),
+      getUserManagementItem(),
       DEVELOPER_ITEM,
       getHelpItem(NavigationPermission.EXT_ELECTRIFICATION)
     ];
@@ -157,22 +167,24 @@ watchEffect(() => {
         items: [
           {
             label: 'Submit a general project',
-            route: RouteName.EXT_GENERAL_INTAKE,
+            route: RouteName.EXT_INTAKE,
+            params: initiativeParams(),
             access: NavigationPermission.EXT_GENERAL
           },
           {
             label: 'Submit general enquiries',
-            route: RouteName.EXT_GENERAL_ENQUIRY_INTAKE,
+            route: RouteName.EXT_ENQUIRY_INTAKE,
+            params: initiativeParams(),
             access: NavigationPermission.EXT_GENERAL
           }
         ],
         access: [NavigationPermission.EXT_GENERAL]
       },
-      getSubmissionsItem(RouteName.INT_GENERAL, NavigationPermission.INT_GENERAL),
-      getContactsItem(RouteName.INT_GENERAL_CONTACT),
-      getUserManagementItem(RouteName.INT_GENERAL_USER_MANAGEMENT),
+      getSubmissionsItem(NavigationPermission.INT_GENERAL),
+      getContactsItem(),
+      getUserManagementItem(),
       DEVELOPER_ITEM,
-      getHelpItem(NavigationPermission.EXT_GENERAL, RouteName.EXT_GENERAL_GUIDE)
+      getHelpItem(NavigationPermission.EXT_GENERAL, true)
     ];
   } else if (appStore.getInitiative === Initiative.HOUSING) {
     items.value = [
@@ -183,20 +195,22 @@ watchEffect(() => {
         items: [
           {
             label: 'Submit a housing project',
-            route: RouteName.EXT_HOUSING_INTAKE,
+            route: RouteName.EXT_INTAKE,
+            params: initiativeParams(),
             access: NavigationPermission.EXT_HOUSING
           },
           {
             label: 'Submit general enquiries',
-            route: RouteName.EXT_HOUSING_ENQUIRY_INTAKE,
+            route: RouteName.EXT_ENQUIRY_INTAKE,
+            params: initiativeParams(),
             access: NavigationPermission.EXT_HOUSING
           }
         ],
         access: [NavigationPermission.EXT_HOUSING]
       },
-      getSubmissionsItem(RouteName.INT_HOUSING, NavigationPermission.INT_HOUSING),
-      getContactsItem(RouteName.INT_HOUSING_CONTACT),
-      getUserManagementItem(RouteName.INT_HOUSING_USER_MANAGEMENT),
+      getSubmissionsItem(NavigationPermission.INT_HOUSING),
+      getContactsItem(),
+      getUserManagementItem(),
       DEVELOPER_ITEM,
       // TODO: temporary, prod-only via features-prod.json
       ...(featureStore.isMetabaseDashboardEnabled
@@ -209,7 +223,7 @@ watchEffect(() => {
             }
           ]
         : []),
-      getHelpItem(NavigationPermission.EXT_HOUSING, RouteName.EXT_HOUSING_GUIDE)
+      getHelpItem(NavigationPermission.EXT_HOUSING, true)
     ];
   } else {
     items.value = [HOME_ITEM, DEVELOPER_ITEM];
@@ -274,7 +288,7 @@ watchEffect(() => {
               <router-link
                 v-else
                 v-slot="{ navigate }"
-                :to="{ name: item.route ?? RouteName.HOME }"
+                :to="{ name: item.route ?? RouteName.HOME, params: item.params }"
                 custom
               >
                 <Button
@@ -339,7 +353,7 @@ watchEffect(() => {
                   <router-link
                     v-else
                     v-slot="{ href, navigate }"
-                    :to="{ name: subItem.route ?? RouteName.HOME }"
+                    :to="{ name: subItem.route ?? RouteName.HOME, params: subItem.params }"
                     custom
                   >
                     <Button

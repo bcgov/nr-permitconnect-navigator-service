@@ -10,7 +10,7 @@ import { useAppStore, useAuthZStore } from '@/store';
 import { Action, BasicResponse, Initiative } from '@/utils/enums/application';
 import { NumResidentialUnits } from '@/utils/enums/housing';
 import { ApplicationStatus, ProjectApplicant, SubmissionType } from '@/utils/enums/projectCommon';
-import { projectRouteNameKey, projectServiceKey, resourceKey } from '@/utils/keys';
+import { projectServiceKey, resourceKey } from '@/utils/keys';
 
 import { mountComponent } from '../../../../mountComponent';
 import { testHousingProjectDefaults } from '../../../../fixtures';
@@ -114,7 +114,6 @@ function mountProjectListNavigator(
       ...(permissions === undefined ? {} : { authz: { permissions } })
     },
     provide: {
-      [projectRouteNameKey as symbol]: ref('route-name'),
       [projectServiceKey as symbol]: ref({ searchProjects }),
       [resourceKey as symbol]: ref(PROVIDED_RESOURCE)
     },

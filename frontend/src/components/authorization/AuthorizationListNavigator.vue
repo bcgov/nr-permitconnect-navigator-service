@@ -1,23 +1,19 @@
 <script setup lang="ts">
 import { Mutex } from 'async-mutex';
 import { storeToRefs } from 'pinia';
-import { computed, inject, onBeforeMount, ref } from 'vue';
+import { computed, onBeforeMount, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 
 import { Column, DataTable, DatePicker, IconField, InputIcon, InputText, Select } from '@/lib/primevue';
 import { permitService, sourceSystemKindService } from '@/services';
 import { useAppStore, useCodeStore, usePermitStore } from '@/store';
-import { Initiative } from '@/utils/enums/application';
+import { Initiative, RouteName } from '@/utils/enums/application';
 import { formatDateOnly } from '@/utils/formatters';
-import { projectAuthorizationRouteNameKey } from '@/utils/keys';
 import { generalErrorHandler, toIsoRange } from '@/utils/utils';
 
 import type { DataTableSortEvent } from 'primevue/datatable';
 import type { Ref } from 'vue';
 import type { Pagination, Permit, PermitTracking, PermitType, SearchPermitsResponse, SourceSystemKind } from '@/types';
-
-// Injections
-const projectAuthorizationRouteName = inject(projectAuthorizationRouteNameKey);
 
 // Composables
 const { t } = useI18n();
@@ -210,7 +206,7 @@ onBeforeMount(async () => {
           <div :data-activityId="data.activityId">
             <router-link
               :to="{
-                name: projectAuthorizationRouteName,
+                name: RouteName.INT_PROJECT_AUTHORIZATION,
                 params: { permitId: data.permitId, projectId: data.project?.projectId }
               }"
             >

@@ -1,10 +1,7 @@
-import { ref } from 'vue';
-
 import AuthorizationListNavigator from '@/components/authorization/AuthorizationListNavigator.vue';
 import { Column, DataTable } from '@/lib/primevue';
 import { permitService, sourceSystemKindService } from '@/services';
-import { Initiative, RouteName } from '@/utils/enums/application';
-import { projectAuthorizationRouteNameKey } from '@/utils/keys';
+import { Initiative } from '@/utils/enums/application';
 
 import { mountComponent } from '../../../mountComponent';
 import { testAuditFields } from '../../../fixtures';
@@ -65,9 +62,6 @@ function mountAuthorizationListNavigator(options: { initiative?: Initiative } = 
           SourceSystem: [{ code: 'ITSM-5314', display: 'ATS', active: true }]
         }
       }
-    },
-    provide: {
-      [projectAuthorizationRouteNameKey as symbol]: ref(RouteName.INT_HOUSING_PROJECT_AUTHORIZATION)
     }
   });
 

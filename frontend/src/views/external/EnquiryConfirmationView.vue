@@ -13,7 +13,6 @@ import type { Ref } from 'vue';
 // Interfaces
 interface InitiativeState {
   backTo: string;
-  initiativeRouteName: RouteName;
   message: string;
 }
 
@@ -23,7 +22,6 @@ const { t } = useI18n();
 // Constants
 const ELECTRIFICATION_INITIATIVE_STATE: InitiativeState = {
   backTo: t('views.e.enquiryConfirmationView.electrification.backTo'),
-  initiativeRouteName: RouteName.EXT_ELECTRIFICATION,
   message: t('views.e.enquiryConfirmationView.message', {
     navigator: t('views.e.enquiryConfirmationView.navigator.electrification')
   })
@@ -31,7 +29,6 @@ const ELECTRIFICATION_INITIATIVE_STATE: InitiativeState = {
 
 const GENERAL_INITIATIVE_STATE: InitiativeState = {
   backTo: t('views.e.enquiryConfirmationView.general.backTo'),
-  initiativeRouteName: RouteName.EXT_GENERAL,
   message: t('views.e.enquiryConfirmationView.message', {
     navigator: t('views.e.enquiryConfirmationView.navigator.general')
   })
@@ -39,7 +36,6 @@ const GENERAL_INITIATIVE_STATE: InitiativeState = {
 
 const HOUSING_INITIATIVE_STATE: InitiativeState = {
   backTo: t('views.e.enquiryConfirmationView.housing.backTo'),
-  initiativeRouteName: RouteName.EXT_HOUSING,
   message: t('views.e.enquiryConfirmationView.message', {
     navigator: t('views.e.enquiryConfirmationView.navigator.housing')
   })
@@ -87,7 +83,7 @@ onBeforeMount(async () => {
       {{ initiativeState.message }}
     </div>
     <div class="mt-7">
-      <router-link :to="{ name: initiativeState.initiativeRouteName }">
+      <router-link :to="{ name: RouteName.EXT_INITIATIVE }">
         {{ initiativeState.backTo }}
       </router-link>
     </div>

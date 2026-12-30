@@ -1,10 +1,7 @@
-import { ref } from 'vue';
-
 import NoteHistoryCard from '@/components/note/NoteHistoryCard.vue';
 import ProjectNotesTab from '@/components/projectCommon/ProjectNotesTab.vue';
 import { useProjectStore } from '@/store';
-import { Action, GroupName, Initiative, Resource } from '@/utils/enums/application';
-import { projectNoteRouteNameKey } from '@/utils/keys';
+import { Action, GroupName, Initiative, Resource, RouteName } from '@/utils/enums/application';
 
 import { mockRouter, resetMockRouter } from '../../../mockRouter';
 import { mountComponent } from '../../../mountComponent';
@@ -45,9 +42,6 @@ function mountProjectNotesTab(
       app: { initiative: Initiative.HOUSING },
       authz: { permissions, groups: canCreate ? [{ name: GroupName.DEVELOPER }] : [] },
       project: { project, noteHistory }
-    },
-    provide: {
-      [projectNoteRouteNameKey as symbol]: ref('note-route')
     },
     stubs: { NoteHistoryCard: true }
   });
@@ -98,7 +92,7 @@ describe('ProjectNotesTab', () => {
       await wrapper.find('button').trigger('click');
 
       expect(mockRouter.push).toHaveBeenCalledWith({
-        name: 'note-route',
+        name: RouteName.INT_PROJECT_NOTE,
         params: { projectId: 'project-1' }
       });
     });
@@ -112,7 +106,7 @@ describe('ProjectNotesTab', () => {
       await wrapper.findComponent(NoteHistoryCard).vm.$emit('editNoteHistory', 'note-1');
 
       expect(mockRouter.push).toHaveBeenCalledWith({
-        name: 'note-route',
+        name: RouteName.INT_PROJECT_NOTE,
         params: { noteHistoryId: 'note-1', projectId: 'project-1' }
       });
     });

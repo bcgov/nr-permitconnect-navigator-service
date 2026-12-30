@@ -36,7 +36,13 @@ onErrorCaptured((e: Error) => {
         {{ getConfig?.notificationBanner }}
       </Message>
       <Breadcrumb />
-      <RouterView />
+      <!-- Initiatives share route records, so remount views when only the initiative changes -->
+      <RouterView v-slot="{ Component, route }">
+        <component
+          :is="Component"
+          :key="route.params.initiative"
+        />
+      </RouterView>
     </template>
   </AppLayout>
 </template>

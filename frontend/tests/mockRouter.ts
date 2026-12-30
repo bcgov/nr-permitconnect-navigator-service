@@ -3,7 +3,7 @@
  * import `mockRouter.push` / `mockRouter.replace` in a spec to assert on
  * navigation, e.g.:
  *
- *   expect(mockRouter.replace).toHaveBeenCalledWith({ name: RouteName.EXT_GENERAL });
+ *   expect(mockRouter.replace).toHaveBeenCalledWith({ name: RouteName.EXT_INITIATIVE });
  *
  * NOTE: this must still be wired up via `vi.mock('vue-router', ...)` in each
  * spec file individually (vi.mock calls are hoisted and can't live in a

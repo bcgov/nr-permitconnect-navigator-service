@@ -22,9 +22,9 @@ import {
 } from '@/lib/primevue';
 import { useAppStore, useAuthZStore } from '@/store';
 import { APPLICATION_STATUS_LIST } from '@/utils/constants/projectCommon';
-import { Action, BasicResponse, Initiative } from '@/utils/enums/application';
+import { Action, BasicResponse, Initiative, RouteName } from '@/utils/enums/application';
 import { ActivityContactRole, ApplicationStatus } from '@/utils/enums/projectCommon';
-import { projectRouteNameKey, projectServiceKey, resourceKey } from '@/utils/keys';
+import { projectServiceKey, resourceKey } from '@/utils/keys';
 import { generalErrorHandler, toIsoRange, toNumber } from '@/utils/utils';
 
 import type { Ref } from 'vue';
@@ -38,7 +38,6 @@ interface FilterOption {
 
 // Injections
 const projectResource = inject(resourceKey);
-const projectRoute = inject(projectRouteNameKey);
 const projectService = inject<Ref<ProjectService<Project>>>(projectServiceKey);
 
 // Composables
@@ -125,7 +124,7 @@ function handleCreateNewActivity() {
         const response = await projectService.value.createProject({});
         if (response?.activityId) {
           router.push({
-            name: projectRoute?.value,
+            name: RouteName.INT_PROJECT,
             params: { projectId: response.projectId }
           });
         }

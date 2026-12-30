@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { isAxiosError } from 'axios';
-import { inject, onBeforeMount, ref } from 'vue';
+import { onBeforeMount, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { useRoute, useRouter } from 'vue-router';
 
@@ -18,7 +18,7 @@ import {
   useConfirm
 } from '@/lib/primevue';
 import { contactService } from '@/services';
-import { contactRouteNameKey } from '@/utils/keys';
+import { RouteName } from '@/utils/enums/application';
 import { toNumber } from '@/utils/utils';
 
 import type { Ref } from 'vue';
@@ -34,9 +34,6 @@ const { contacts, loading } = defineProps<{
 const emit = defineEmits<{
   contactDeleted: [contact: Contact];
 }>();
-
-// Injections
-const contactInitiativeRoute = inject(contactRouteNameKey);
 
 // Composables
 const { t } = useI18n();
@@ -225,7 +222,7 @@ onBeforeMount(() => {
           @click="
             () => {
               router.push({
-                name: contactInitiativeRoute,
+                name: RouteName.INT_CONTACT_PAGE,
                 params: { contactId: data.contactId }
               });
             }

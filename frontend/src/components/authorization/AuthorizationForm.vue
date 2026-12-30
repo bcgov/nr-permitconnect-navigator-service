@@ -2,7 +2,7 @@
 import { isAxiosError } from 'axios';
 import { storeToRefs } from 'pinia';
 import { Form, type GenericObject } from 'vee-validate';
-import { computed, inject, onBeforeMount, ref, watch } from 'vue';
+import { computed, onBeforeMount, ref, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { useRouter } from 'vue-router';
 
@@ -15,11 +15,10 @@ import { Button, Dialog, useConfirm, useToast } from '@/lib/primevue';
 import { peachService, permitService, sourceSystemKindService, userService } from '@/services';
 import { useAppStore, useAuthZStore, useCodeStore, useFeatureStore, useProjectStore } from '@/store';
 import { VALID_STATE_STAGES } from '@/utils/constants/permit';
-import { Action, Resource } from '@/utils/enums/application';
+import { Action, Resource, RouteName } from '@/utils/enums/application';
 import { PermitStage, PermitState } from '@/utils/enums/codeEnums';
 import { PermitNeeded } from '@/utils/enums/permit';
 import { formatDateTime } from '@/utils/formatters';
-import { projectRouteNameKey } from '@/utils/keys';
 import { combineDateTime, omit, scrollToFirstError, setEmptyStringsToNull, splitDateTime } from '@/utils/utils';
 import { toTypedSchema } from '@/utils/zodSchema';
 import { createAuthorizationFormSchema } from '@/validators/authorizationFormSchema';
@@ -78,9 +77,6 @@ const isPeachIntegrated = computed(() => isPeachIntegratedAuthType.value && isPe
 const getValidStageOptions = (state: PermitState) => {
   return options.PermitStage.filter((stage) => VALID_STATE_STAGES[state]?.includes(stage.value as PermitStage));
 };
-
-// Providers
-const projectRouteName = inject(projectRouteNameKey);
 
 // Actions
 const sortForDisplayOrder = (a: SourceSystemKind, b: SourceSystemKind) => {
@@ -238,9 +234,8 @@ function onDelete() {
         if (!authorization) throw new Error('No authorization');
         await permitService.deletePermit({ permitId: authorization.permitId });
         toast.success(t('authorization.authorizationForm.authDeleted'));
-        if (!projectRouteName?.value) throw new Error('No route');
         router.push({
-          name: projectRouteName?.value,
+          name: RouteName.INT_PROJECT,
           params: { projectId: getProject.value?.projectId },
           query: {
             initialTab: AUTHORIZATION_TAB
@@ -347,10 +342,8 @@ async function onSubmit(data: GenericObject) {
     });
 
     toast.success(t('authorization.authorizationForm.permitSaved'));
-
-    if (!projectRouteName?.value) throw new Error('No route');
     router.push({
-      name: projectRouteName.value,
+      name: RouteName.INT_PROJECT,
       params: { projectId: getProject.value?.projectId },
       query: {
         initialTab: '2'
@@ -443,7 +436,7 @@ watch(() => isPeachIntegrated.value, handlePeachIntegrationChange, { immediate: 
           icon="pi pi-times"
           @click="
             router.push({
-              name: projectRouteName,
+              name: RouteName.INT_PROJECT,
               params: { projectId: getProject?.projectId },
               query: {
                 initialTab: AUTHORIZATION_TAB

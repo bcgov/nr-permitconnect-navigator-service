@@ -34,26 +34,22 @@ const { permitId, projectId } = defineProps<{
 
 // Interfaces
 interface InitiativeState {
-  enquiryPermitRouteName: RouteName;
   initiativeNavigationPermission: NavigationPermission;
   projectService: ProjectService<Project>;
 }
 
 // Constants
 const ELECTRIFICATION_INITIATIVE_STATE: InitiativeState = {
-  enquiryPermitRouteName: RouteName.EXT_ELECTRIFICATION_PROJECT_PERMIT_ENQUIRY,
   initiativeNavigationPermission: NavigationPermission.EXT_ELECTRIFICATION,
   projectService: electrificationProjectService
 };
 
 const GENERAL_INITIATIVE_STATE: InitiativeState = {
-  enquiryPermitRouteName: RouteName.EXT_GENERAL_PROJECT_PERMIT_ENQUIRY,
   initiativeNavigationPermission: NavigationPermission.EXT_GENERAL,
   projectService: generalProjectService
 };
 
 const HOUSING_INITIATIVE_STATE: InitiativeState = {
-  enquiryPermitRouteName: RouteName.EXT_HOUSING_PROJECT_PERMIT_ENQUIRY,
   initiativeNavigationPermission: NavigationPermission.EXT_HOUSING,
   projectService: housingProjectService
 };
@@ -135,7 +131,7 @@ onBeforeMount(async () => {
           :label="t('views.e.permitStatusView.askNav')"
           @click="
             router.push({
-              name: initiativeState.enquiryPermitRouteName,
+              name: RouteName.EXT_PROJECT_PERMIT_ENQUIRY,
               params: { permitId, projectId }
             })
           "

@@ -18,6 +18,7 @@ import {
 import { NavigationPermission } from '@/store/authzStore';
 import { Initiative, RouteName, StorageKey, Zone } from '@/utils/enums/application';
 import { loadAuthenticatedContext } from '@/utils/bootstrap';
+import { omit } from '@/utils/utils';
 
 import type { LocationQuery, RouteLocationNormalizedGeneric, RouteParamsGeneric, RouteRecordRaw } from 'vue-router';
 
@@ -26,14 +27,14 @@ import type { LocationQuery, RouteLocationNormalizedGeneric, RouteParamsGeneric,
  * @param to The route to navigate to
  * @returns A Vue route
  */
-export function accessHandler(to: RouteLocationNormalizedGeneric) {
-  const access = to.meta.access as NavigationPermission[];
+function accessHandler(to: RouteLocationNormalizedGeneric) {
+  const { access, accessPrefix } = to.meta;
+  // Initiative routes are shared, so their default permission comes from the zone and initiative
+  const required = (access ?? (accessPrefix ? [`${accessPrefix}_${to.params.initiative}`] : undefined)) as
+    NavigationPermission[] | undefined;
 
-  if (access?.length) {
-    const authzStore = useAuthZStore();
-    if (!authzStore.canNavigate(access)) {
-      return { name: RouteName.NOT_FOUND };
-    }
+  if (required?.length && !useAuthZStore().canNavigate(required)) {
+    return { name: RouteName.NOT_FOUND };
   }
 }
 
@@ -63,43 +64,26 @@ async function bootstrap() {
  * @returns A Vue props object
  */
 export function createProps(route: { query: LocationQuery; params: RouteParamsGeneric }): object {
-  return { ...route.query, ...route.params };
+  return { ...route.query, ...omit(route.params, ['initiative']) };
 }
 
 /**
- * Checks for proper navigation on entry based on role
+ * Sends users to the other zone's initiative landing page when they can't access this one
  * @param to The route to navigate to
  * @returns A Vue route
  */
-export function entryRedirect(to: RouteLocationNormalizedGeneric) {
-  const authzStore = useAuthZStore();
-
+function entryRedirect(to: RouteLocationNormalizedGeneric) {
   // Without access to either zone, bouncing between them would redirect forever
-  const otherZone = (name: RouteName, permission: NavigationPermission) =>
-    authzStore.canNavigate(permission) ? { name } : { name: RouteName.NOT_FOUND };
+  const otherZone = (name: RouteName, zone: 'ext' | 'int') =>
+    useAuthZStore().canNavigate(`${zone}_${to.params.initiative}` as NavigationPermission)
+      ? { name, params: to.params }
+      : { name: RouteName.NOT_FOUND };
 
-  // Electrification
-  if (to.name === RouteName.INT_ELECTRIFICATION && !authzStore.canNavigate(NavigationPermission.INT_ELECTRIFICATION)) {
-    return otherZone(RouteName.EXT_ELECTRIFICATION, NavigationPermission.EXT_ELECTRIFICATION);
+  if (to.name === RouteName.INT_INITIATIVE && accessHandler(to)) {
+    return otherZone(RouteName.EXT_INITIATIVE, 'ext');
   }
-  if (to.name === RouteName.EXT_ELECTRIFICATION && !authzStore.canNavigate(NavigationPermission.EXT_ELECTRIFICATION)) {
-    return otherZone(RouteName.INT_ELECTRIFICATION, NavigationPermission.INT_ELECTRIFICATION);
-  }
-
-  // General
-  if (to.name === RouteName.INT_GENERAL && !authzStore.canNavigate(NavigationPermission.INT_GENERAL)) {
-    return otherZone(RouteName.EXT_GENERAL, NavigationPermission.EXT_GENERAL);
-  }
-  if (to.name === RouteName.EXT_GENERAL && !authzStore.canNavigate(NavigationPermission.EXT_GENERAL)) {
-    return otherZone(RouteName.INT_GENERAL, NavigationPermission.INT_GENERAL);
-  }
-
-  // Housing
-  if (to.name === RouteName.INT_HOUSING && !authzStore.canNavigate(NavigationPermission.INT_HOUSING)) {
-    return otherZone(RouteName.EXT_HOUSING, NavigationPermission.EXT_HOUSING);
-  }
-  if (to.name === RouteName.EXT_HOUSING && !authzStore.canNavigate(NavigationPermission.EXT_HOUSING)) {
-    return otherZone(RouteName.INT_HOUSING, NavigationPermission.INT_HOUSING);
+  if (to.name === RouteName.EXT_INITIATIVE && accessHandler(to)) {
+    return otherZone(RouteName.INT_INITIATIVE, 'int');
   }
 }
 
@@ -120,15 +104,12 @@ function waitFor(ready: () => boolean, timeout = 2000): Promise<void> {
 const routes: RouteRecordRaw[] = [
   {
     path: '/',
-    component: () => import('@/views/GenericView.vue'),
     beforeEnter: [
       bootstrap,
       () => {
         useAppStore().setInitiative(Initiative.PCNS);
         useAppStore().setZone(Zone.GLOBAL);
-      },
-      entryRedirect,
-      accessHandler
+      }
     ],
     children: [
       {
@@ -147,7 +128,6 @@ const routes: RouteRecordRaw[] = [
         path: '/developer',
         name: RouteName.DEVELOPER,
         component: () => import('@/views/DeveloperView.vue'),
-        beforeEnter: accessHandler,
         meta: { requiresAuth: true, access: [NavigationPermission.DEVELOPER] }
       },
       {
@@ -194,7 +174,7 @@ export default function getRouter() {
         }));
       }
       // Staying on the same route keeps the scroll position, e.g. a draft autosave adding its draftId param
-      if (to.name === from.name) return false;
+      if (to.name === from.name && to.params.initiative === from.params.initiative) return false;
       return { top: 0 };
     }
   });
@@ -221,11 +201,18 @@ export default function getRouter() {
     // Reset stores if navigating to a new route
     // We do not want to reset stores if navigating to the same named route
     // Typically this means param, query, or hash is being silently updated
-    if (to.name !== from.name) {
+    if (to.name !== from.name || to.params.initiative !== from.params.initiative) {
       useEnquiryStore().reset();
       usePermitStore().reset();
       useProjectStore().reset();
     }
+  });
+
+  // Runs after every beforeEnter, so bootstrap has loaded permissions
+  // Guards live here because beforeEnter doesn't rerun when only the initiative param changes
+  router.beforeResolve((to) => {
+    if (to.params.initiative) appStore.setInitiative((to.params.initiative as string).toUpperCase() as Initiative);
+    return entryRedirect(to) ?? accessHandler(to);
   });
 
   router.afterEach(() => {

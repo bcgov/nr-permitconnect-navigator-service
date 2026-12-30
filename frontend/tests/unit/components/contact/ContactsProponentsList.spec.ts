@@ -9,7 +9,6 @@ import Tooltip from 'primevue/tooltip';
 import ContactsProponentsList from '@/components/contact/ContactsProponentsList.vue';
 import { contactService } from '@/services';
 import { ContactPreference, ProjectRelationship } from '@/utils/enums/projectCommon';
-import { contactRouteNameKey } from '@/utils/keys';
 import { testContactDefaults } from '../../../fixtures';
 
 import type { Contact } from '@/types';
@@ -73,9 +72,6 @@ const wrapperSettings = (loading = false, contacts = testContacts) => ({
       ConfirmationService,
       ToastService
     ],
-    provide: {
-      [contactRouteNameKey]: 'ContactView'
-    },
     stubs: [
       'Button',
       'DataTable',

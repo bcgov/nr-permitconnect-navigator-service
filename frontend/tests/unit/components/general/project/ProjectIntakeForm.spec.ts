@@ -127,7 +127,7 @@ describe('ProjectIntakeForm', () => {
       mountProjectIntakeForm({ props: { draft: minimalDraft, project: minimalProject } });
       await flushPromises();
 
-      expect(mockRouter.replace).toHaveBeenCalledWith({ name: RouteName.EXT_GENERAL });
+      expect(mockRouter.replace).toHaveBeenCalledWith({ name: RouteName.EXT_INITIATIVE });
     });
   });
 });
